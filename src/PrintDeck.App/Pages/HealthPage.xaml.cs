@@ -42,7 +42,8 @@ public sealed partial class HealthPage : Page
                 a.FullCode, critical ? "" : "", Res(critical ? "SystemFillColorCriticalBrush" : "SystemFillColorCautionBrush")));
         }
         AlertList.ItemsSource = alerts;
-        NoAlerts.Visibility = alerts.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        NoAlerts.Visibility = alerts.Count == 0 && s.Telemetry.HasHealthReport ? Visibility.Visible : Visibility.Collapsed;
+        AwaitingAlerts.Visibility = alerts.Count == 0 && !s.Telemetry.HasHealthReport ? Visibility.Visible : Visibility.Collapsed;
 
         var conn = _printer.Connection;
         var facts = new List<FactRow>
@@ -54,8 +55,8 @@ public sealed partial class HealthPage : Page
         };
         facts.AddRange(s.Firmware.Where(m => m.Name != "ota").Select(m => new FactRow($"Module {m.Name}", $"{m.Software} ({m.Hardware})")));
         facts.Add(new("Nozzle", string.IsNullOrEmpty(s.NozzleDiameter) ? "–" : $"{s.NozzleDiameter} mm, {s.NozzleType}"));
-        facts.Add(new("SD card", s.HasData ? s.SdCardPresent ? "Inserted" : "Not inserted" : "–"));
-        facts.Add(new("Camera", string.IsNullOrEmpty(s.CameraResolution) ? "–" : $"{s.CameraResolution}, timelapse {(s.TimelapseEnabled ? "on" : "off")}"));
+        facts.Add(new("SD card", s.Telemetry.SdCardPresent switch { true => "Inserted", false => "Not inserted", _ => "Not reported" }));
+        facts.Add(new("Camera", $"{TelemetryPresentation.Value(s.CameraResolution)}, recording {TelemetryPresentation.OnOff(s.Telemetry.CameraRecording)}, timelapse {TelemetryPresentation.OnOff(s.Telemetry.CameraTimelapse)}"));
         facts.Add(new("Wi-Fi", s.WifiDbm is { } dbm ? $"{dbm} dBm" : "–"));
         facts.Add(new("State", s.HasData ? $"{s.RawState} ({s.Stage})" : "–"));
         facts.Add(new("Last full report", s.LastFullReportAt is { } t ? t.ToString("HH:mm:ss") : "–"));
@@ -63,8 +64,8 @@ public sealed partial class HealthPage : Page
 
         Summary.Text = alerts.Count switch
         {
-            0 when s.HasData => "No alerts. Firmware, device details and the raw data the printer sends are below.",
-            0 => "Waiting for the printer's first report.",
+            0 when s.Telemetry.HasHealthReport => "No reported alerts. Explore device details and every field below.",
+            0 => "Waiting for an explicit health report. Missing fields are not an all-clear.",
             1 => "1 active alert.",
             _ => $"{alerts.Count} active alerts.",
         };
@@ -74,6 +75,7 @@ public sealed partial class HealthPage : Page
             _lastRaw = DateTimeOffset.Now;
             var raw = _printer.State.RawJson();
             if (RawBox.Text != raw) RawBox.Text = raw;
+            ReportFields.Update(raw);
             RawMeta.Text = $"{_printer.State.MessageCount:N0} messages received, last at {_printer.State.LastMessageAt:HH:mm:ss}";
         }
     }

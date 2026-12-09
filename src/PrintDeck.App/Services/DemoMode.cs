@@ -1,4 +1,5 @@
 using PrintDeck.Core.Workshop;
+using System.Text.Json.Nodes;
 
 namespace PrintDeck.Services;
 
@@ -10,6 +11,9 @@ internal static class DemoMode
     {
         var source = Path.Combine(AppContext.BaseDirectory, "Assets", "demo-workshop.json");
         new WorkshopStore(Folder).RestoreBackup(File.ReadAllText(source), expectedRevision: "");
+        var report = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "demo-printer.json"))) as JsonObject
+            ?? throw new InvalidDataException("The bundled demo printer report is invalid.");
+        PrinterService.Instance.LoadDemo(report);
     }
 
     public static void Cleanup()

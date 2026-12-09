@@ -43,6 +43,8 @@ public static class StageNames
         [35] = "Paused: nozzle clog",
     };
 
+    public static string DescribeCode(int code) => Names.TryGetValue(code, out var name) ? name : $"Stage {code} (unmapped)";
+
     public static string Describe(int code, JobState job)
     {
         if (Names.TryGetValue(code, out var name) && !(code == 0 && job is not JobState.Running)) return name;

@@ -52,6 +52,9 @@ evidence that a printer command works.
   copy. Schema changes require explicit compatibility decisions and tests.
 - MQTT reports are partial. Merge them into existing state rather than replacing
   it. Subscribe to the report topic, never the request topic.
+- Missing telemetry is unknown, not zero, off or healthy. Keep overall progress
+  separate from layer progress, and job options separate from passed checks.
+  Leave undocumented flags and model-dependent fields explicitly labeled.
 - Preview cache identity includes printer, full remote path, size and timestamp.
   Never expose a partially downloaded file as a complete preview.
 
@@ -76,7 +79,9 @@ Normal startup can reconnect to saved credentials. Use `--demo` for UI work:
 
 Demo mode uses a unique temporary directory, ignores saved/environment printer
 credentials, disables connections and removes sample data on normal exit.
-Keep that isolation intact. `Assets\demo-workshop.json` is synthetic public data.
+Keep that isolation intact. `Assets\demo-workshop.json` and
+`Assets\demo-printer.json` are synthetic public data; demo temperature history is
+simulated, and there is no camera footage.
 
 For captures, add `--snapshot "<absolute-folder>" --snapshot-theme light` or
 `dark` to **demo** startup. The app writes each page and exits after about a minute.

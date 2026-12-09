@@ -57,6 +57,22 @@ public sealed class PrinterService
         get { lock (_gate) return _log.ToList(); }
     }
 
+    internal void LoadDemo(JsonObject report)
+    {
+        if (!App.IsDemo) throw new InvalidOperationException("Sample telemetry is only available in demo mode.");
+        State.Apply(report);
+        var s = State.Current;
+        var now = DateTimeOffset.Now;
+        lock (_gate)
+        {
+            _samples.Clear();
+            for (var i = 0; i <= 120; i++)
+                _samples.Add(new TemperatureSample(now.AddSeconds((i - 120) * 5),
+                    s.Nozzle.Current - Math.Max(0, 20 - i) * 1.6 + Math.Sin(i * 0.6) * 0.4, s.Nozzle.Target,
+                    s.Bed.Current + Math.Sin(i * 0.3) * 0.15, s.Bed.Target));
+        }
+    }
+
     public async Task ConnectAsync(PrinterConnection connection)
     {
         if (App.IsDemo) throw new InvalidOperationException("Printer connections are disabled in demo mode.");
@@ -166,7 +182,7 @@ public sealed class PrinterService
 
     private void OnStateChanged(PrinterSnapshot s)
     {
-        if (!s.HasData || s.LastFullReportAt is null) return; // partial reports before the first full one lack targets
+        if (!s.HasNozzleTemperature || !s.HasNozzleTarget || !s.HasBedTemperature || !s.HasBedTarget) return;
         lock (_gate)
         {
             var last = _samples.Count > 0 ? _samples[^1] : null;

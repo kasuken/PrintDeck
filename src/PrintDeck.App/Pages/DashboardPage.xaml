@@ -42,10 +42,7 @@
                 </Button>
             </Grid>
 
-            <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Spacing="12">
-                <controls:WorkshopStrip />
-                <InfoBar x:Name="Feedback" IsOpen="False" IsClosable="True" />
-            </StackPanel>
+            <InfoBar x:Name="Feedback" Grid.Row="1" Grid.ColumnSpan="4" IsOpen="False" IsClosable="True" />
 
             <!-- Camera -->
             <Border x:Name="CameraPanel" Grid.Row="2" Grid.ColumnSpan="2" Grid.RowSpan="1"
@@ -53,10 +50,15 @@
                 <Grid>
                     <Image x:Name="CameraImage" Stretch="Uniform" />
                     <StackPanel x:Name="CameraOverlay" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="360">
+                        <FontIcon Glyph="&#xE714;" FontSize="32" Foreground="#99FFFFFF" />
                         <ProgressRing x:Name="CameraRing" IsActive="True" Width="28" Height="28" Foreground="#99FFFFFF" />
                         <TextBlock x:Name="CameraMessage" Text="Connecting to the camera…" Foreground="#CCFFFFFF"
                                    TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" />
                     </StackPanel>
+                    <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12" Padding="8,4"
+                            CornerRadius="4" Background="#99000000">
+                        <TextBlock x:Name="CameraConfig" Foreground="#E6FFFFFF" FontSize="12" TextWrapping="Wrap" />
+                    </Border>
                     <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="12" Padding="8,3"
                             CornerRadius="4" Background="#99000000">
                         <TextBlock x:Name="CameraStamp" Text="Camera" Foreground="#E6FFFFFF" FontSize="12" />
@@ -71,7 +73,8 @@
                         <ColumnDefinition Width="44" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <controls:LayerColumn x:Name="Layers" MinHeight="260" VerticalAlignment="Stretch" />
+                    <controls:LayerColumn x:Name="Layers" MinHeight="260" VerticalAlignment="Stretch"
+                                          EmptyFill="{ThemeResource LayerEmptyBrush}" />
                     <Grid Grid.Column="1" RowSpacing="4">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -85,10 +88,15 @@
                             <TextBlock x:Name="PercentSign" Text="%" Style="{StaticResource BigNumberStyle}" FontSize="28" VerticalAlignment="Top" Margin="0,10,0,0"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <TextBlock x:Name="LayerText" Grid.Row="1" Text="No print running" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <StackPanel Grid.Row="1" Spacing="8">
+                            <TextBlock x:Name="LayerText" Text="No print running" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ProgressBar x:Name="LayerProgress" Maximum="100" AutomationProperties.Name="Layer progress" />
+                        </StackPanel>
                         <StackPanel Grid.Row="2" Spacing="2" Margin="0,12,0,0">
                             <TextBlock x:Name="RemainText" Text="" Style="{StaticResource BodyTextBlockStyle}" />
                             <TextBlock x:Name="EtaText" Text="" Style="{StaticResource MutedTextStyle}" />
+                            <TextBlock x:Name="HealthSummary" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock x:Name="ReportStamp" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
                             <TextBlock x:Name="ErrorText" Text="" Style="{StaticResource BodyStrongTextBlockStyle}" Visibility="Collapsed"
                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
                         </StackPanel>
@@ -98,7 +106,7 @@
                                 ToolTipService.ToolTip="The plate as sliced in Bambu Studio">
                             <Image x:Name="PlateThumb" MaxHeight="130" MaxWidth="170" Stretch="Uniform" />
                         </Border>
-                        <StackPanel Grid.Row="4" Spacing="12">
+                        <StackPanel Grid.Row="4" Spacing="10" Margin="0,12,0,0">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button x:Name="PauseButton" Click="OnPauseResume" IsEnabled="False" Style="{StaticResource AccentButtonStyle}" MinWidth="110">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -113,7 +121,7 @@
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
-                            <ComboBox x:Name="SpeedBox" Header="Print speed" MinWidth="230" SelectionChanged="OnSpeedChanged" IsEnabled="False">
+                            <ComboBox x:Name="SpeedBox" Header="Print speed" MinWidth="200" SelectionChanged="OnSpeedChanged" IsEnabled="False">
                                 <ComboBoxItem Content="Silent (50 %)" Tag="1" />
                                 <ComboBoxItem Content="Standard (100 %)" Tag="2" />
                                 <ComboBoxItem Content="Sport (124 %)" Tag="3" />
@@ -130,11 +138,12 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="110" />
+                        <RowDefinition Height="100" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <Grid>
                         <TextBlock Text="Nozzle" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                        <Button HorizontalAlignment="Right" Padding="6,2" Content="Set" ToolTipService.ToolTip="Set the nozzle target temperature">
+                        <Button x:Name="NozzleSetButton" HorizontalAlignment="Right" Padding="6,2" Content="Set" IsEnabled="False" ToolTipService.ToolTip="Set the nozzle target temperature">
                             <Button.Flyout>
                                 <Flyout x:Name="NozzleFlyout">
                                     <StackPanel Spacing="12" Width="220">
@@ -146,11 +155,12 @@
                             </Button.Flyout>
                         </Button>
                     </Grid>
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                    <StackPanel Grid.Row="1" Spacing="2">
                         <TextBlock x:Name="NozzleNow" Text="–" Style="{StaticResource BigNumberStyle}" Foreground="{ThemeResource NozzleBrush}" />
                         <TextBlock x:Name="NozzleTarget" Text="" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
                     </StackPanel>
-                    <controls:TemperatureChart x:Name="NozzleChart" Grid.Row="2" Stroke="{ThemeResource NozzleBrush}" />
+                    <controls:TemperatureChart x:Name="NozzleChart" Grid.Row="2" Stroke="{ThemeResource NozzleBrush}" Style="{StaticResource TelemetryChartStyle}" />
+                    <TextBlock x:Name="NozzleHint" Grid.Row="3" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
                 </Grid>
             </Border>
 
@@ -160,11 +170,12 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="110" />
+                        <RowDefinition Height="100" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <Grid>
                         <TextBlock Text="Bed" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                        <Button HorizontalAlignment="Right" Padding="6,2" Content="Set" ToolTipService.ToolTip="Set the bed target temperature">
+                        <Button x:Name="BedSetButton" HorizontalAlignment="Right" Padding="6,2" Content="Set" IsEnabled="False" ToolTipService.ToolTip="Set the bed target temperature">
                             <Button.Flyout>
                                 <Flyout x:Name="BedFlyout">
                                     <StackPanel Spacing="12" Width="220">
@@ -176,18 +187,20 @@
                             </Button.Flyout>
                         </Button>
                     </Grid>
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                    <StackPanel Grid.Row="1" Spacing="2">
                         <TextBlock x:Name="BedNow" Text="–" Style="{StaticResource BigNumberStyle}" Foreground="{ThemeResource BedBrush}" />
                         <TextBlock x:Name="BedTarget" Text="" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
                     </StackPanel>
-                    <controls:TemperatureChart x:Name="BedChart" Grid.Row="2" Stroke="{ThemeResource BedBrush}" />
+                    <controls:TemperatureChart x:Name="BedChart" Grid.Row="2" Stroke="{ThemeResource BedBrush}" Style="{StaticResource TelemetryChartStyle}" />
+                    <TextBlock x:Name="BedHint" Grid.Row="3" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
                 </Grid>
             </Border>
 
             <!-- Machine -->
             <Border x:Name="MachinePanel" Grid.Row="3" Grid.Column="2" Style="{StaticResource PanelStyle}">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="Machine" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="Cooling &amp; light" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock x:Name="NoFans" Text="Fan readings not reported" Style="{StaticResource MutedTextStyle}" />
                     <ItemsControl x:Name="FanList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="pages:FanRow">
@@ -208,38 +221,20 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <ToggleSwitch x:Name="LightSwitch" Header="Chamber light" OnContent="On" OffContent="Off" Toggled="OnLightToggled" IsEnabled="False" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon x:Name="WifiGlyph" Glyph="&#xE701;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock x:Name="WifiText" Text="Wi-Fi" Style="{StaticResource MutedTextStyle}" />
-                    </StackPanel>
+                    <TextBlock Text="Reported fan channels. Hardware support varies by model."
+                               Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
             <!-- Spool -->
             <Border x:Name="SpoolPanel" Grid.Row="3" Grid.Column="3" Style="{StaticResource PanelStyle}">
-                <StackPanel Spacing="12">
-                    <TextBlock Text="Filament" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                    <Grid ColumnSpacing="14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <!-- A spool seen from the side: outer flange, filament, hub. -->
-                        <Grid Width="64" Height="64">
-                            <Ellipse Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}" StrokeThickness="1" />
-                            <Ellipse x:Name="SpoolColor" Margin="5" Fill="{ThemeResource ControlFillColorDisabledBrush}" />
-                            <Ellipse Margin="22" Fill="{ThemeResource SolidBackgroundFillColorBaseBrush}"
-                                     Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}" StrokeThickness="1" />
-                        </Grid>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock x:Name="SpoolType" Text="–" Style="{StaticResource SubtitleTextBlockStyle}" />
-                            <TextBlock x:Name="SpoolSlot" Text="External spool" Style="{StaticResource MutedTextStyle}" />
-                            <TextBlock x:Name="SpoolTemps" Text="" Style="{StaticResource MutedTextStyle}" />
-                        </StackPanel>
-                    </Grid>
-                    <TextBlock x:Name="NozzleInfo" Text="" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
-                </StackPanel>
+                <controls:FilamentTelemetryPanel x:Name="FilamentTelemetry" />
             </Border>
+            <controls:PrinterDetailsPanel x:Name="PrinterDetails" Grid.Row="4" Grid.ColumnSpan="4" />
+            <StackPanel x:Name="WorkshopPanel" Grid.Row="5" Grid.ColumnSpan="4" Spacing="10">
+                <TextBlock Text="Your workshop" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <controls:WorkshopStrip />
+            </StackPanel>
         </Grid>
     </ScrollViewer>
 </Page>

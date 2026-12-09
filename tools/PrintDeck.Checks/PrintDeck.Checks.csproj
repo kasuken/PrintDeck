@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PrintDeck.Core\PrintDeck.Core.csproj" />
+    <None Include="..\..\src\PrintDeck.App\Assets\demo-printer.json" Link="demo-printer.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

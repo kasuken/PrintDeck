@@ -41,7 +41,7 @@ public sealed class PrinterStateStore
                 _modules = (JsonArray)modules.DeepClone();
             }
 
-            snapshot = PrinterSnapshot.From(_print, _modules, LastFullReportAt);
+            snapshot = PrinterSnapshot.From(_print, _modules, LastFullReportAt, LastMessageAt);
             Current = snapshot;
         }
         Changed?.Invoke(snapshot);
@@ -60,6 +60,8 @@ public sealed class PrinterStateStore
             _print.Clear();
             _modules = null;
             LastFullReportAt = null;
+            LastMessageAt = null;
+            MessageCount = 0;
             Current = PrinterSnapshot.Empty;
         }
         Changed?.Invoke(PrinterSnapshot.Empty);

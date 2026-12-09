@@ -53,6 +53,21 @@ public sealed class TemperatureChart : Grid
 
     public Brush? Stroke { get => (Brush?)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
 
+    public static readonly DependencyProperty ChartTextBrushProperty = RegisterBrush(nameof(ChartTextBrush));
+    public static readonly DependencyProperty ChartGridBrushProperty = RegisterBrush(nameof(ChartGridBrush));
+    public static readonly DependencyProperty ChartSurfaceBrushProperty = RegisterBrush(nameof(ChartSurfaceBrush));
+    public static readonly DependencyProperty ChartBorderBrushProperty = RegisterBrush(nameof(ChartBorderBrush));
+    public static readonly DependencyProperty TipTextBrushProperty = RegisterBrush(nameof(TipTextBrush));
+    public Brush? ChartTextBrush { get => (Brush?)GetValue(ChartTextBrushProperty); set => SetValue(ChartTextBrushProperty, value); }
+    public Brush? ChartGridBrush { get => (Brush?)GetValue(ChartGridBrushProperty); set => SetValue(ChartGridBrushProperty, value); }
+    public Brush? ChartSurfaceBrush { get => (Brush?)GetValue(ChartSurfaceBrushProperty); set => SetValue(ChartSurfaceBrushProperty, value); }
+    public Brush? ChartBorderBrush { get => (Brush?)GetValue(ChartBorderBrushProperty); set => SetValue(ChartBorderBrushProperty, value); }
+    public Brush? TipTextBrush { get => (Brush?)GetValue(TipTextBrushProperty); set => SetValue(TipTextBrushProperty, value); }
+
+    private static DependencyProperty RegisterBrush(string name) =>
+        DependencyProperty.Register(name, typeof(Brush), typeof(TemperatureChart),
+            new PropertyMetadata(null, (d, _) => ((TemperatureChart)d).Redraw()));
+
     public string Unit { get; set; } = "°C";
 
     public void SetPoints(IReadOnlyList<ChartPoint> points)
@@ -67,18 +82,18 @@ public sealed class TemperatureChart : Grid
         var h = ActualHeight;
         if (w < 20 || h < 20) return;
 
-        var text = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"];
-        var gridBrush = (Brush)Application.Current.Resources["GridLineBrush"];
-        var stroke = Stroke ?? (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+        var text = ChartTextBrush;
+        var gridBrush = ChartGridBrush;
+        var stroke = Stroke ?? text;
         _line.Stroke = stroke;
         _target.Stroke = text;
         _cross.Stroke = text;
         _dot.Fill = stroke;
-        _dot.Stroke = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"];
+        _dot.Stroke = ChartSurfaceBrush;
         _dot.StrokeThickness = 2;
-        _tip.Background = (Brush)Application.Current.Resources["AcrylicInAppFillColorDefaultBrush"];
-        _tip.BorderBrush = (Brush)Application.Current.Resources["SurfaceStrokeColorFlyoutBrush"];
-        _tipText.Foreground = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
+        _tip.Background = ChartSurfaceBrush;
+        _tip.BorderBrush = ChartBorderBrush;
+        _tipText.Foreground = TipTextBrush;
         _minLabel.Foreground = text;
         _maxLabel.Foreground = text;
 

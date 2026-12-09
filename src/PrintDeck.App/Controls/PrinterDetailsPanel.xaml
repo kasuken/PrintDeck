@@ -1,0 +1,47 @@
+<UserControl
+    x:Class="PrintDeck.Controls.PrinterDetailsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <Expander.Header>
+            <StackPanel Spacing="3">
+                <TextBlock Text="Job setup &amp; device details" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <TextBlock x:Name="Summary" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Expander.Header>
+        <Grid x:Name="Sections" ColumnSpacing="24" RowSpacing="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel x:Name="JobSection" Spacing="10">
+                <TextBlock Text="Reported job settings" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <ItemsControl x:Name="JobFacts" ItemTemplate="{StaticResource TelemetryFactTemplate}" />
+                <TextBlock Text="Options describe the job setup, not whether a check passed."
+                           Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                <TextBlock Text="Reported preparation sequence" FontWeight="SemiBold" FontSize="12" />
+                <TextBlock x:Name="Stages" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel x:Name="CameraSection" Grid.Column="1" Spacing="10">
+                <TextBlock Text="Camera &amp; connection" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <ItemsControl x:Name="CameraFacts" ItemTemplate="{StaticResource TelemetryFactTemplate}" />
+                <TextBlock Text="Camera settings are reported configuration, not proof that a stream is available."
+                           Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel x:Name="DeviceSection" Grid.Column="2" Spacing="10">
+                <TextBlock Text="Device &amp; transfer" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <ItemsControl x:Name="DeviceFacts" ItemTemplate="{StaticResource TelemetryFactTemplate}" />
+                <TextBlock Text="Model-dependent fields and numeric codes remain reported values. No undocumented flags are guessed."
+                           Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                <Button Content="Explore the full report" Click="OnExplore" HorizontalAlignment="Left" />
+            </StackPanel>
+        </Grid>
+    </Expander>
+</UserControl>

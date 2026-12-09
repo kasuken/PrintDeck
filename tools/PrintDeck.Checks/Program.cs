@@ -9,6 +9,9 @@ if (args.Contains("--benchmark"))
     return 0;
 }
 
+TelemetryChecks.Run(Check);
+if (args.Contains("--telemetry")) return 0;
+
 var folder = Path.Combine(Path.GetTempPath(), "PrintDeck-checks-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(folder);
 try

@@ -34,12 +34,16 @@ public sealed class LayerColumn : Grid
     public static readonly DependencyProperty FillProperty =
         DependencyProperty.Register(nameof(Fill), typeof(Brush), typeof(LayerColumn), new PropertyMetadata(null, (d, _) => { var c = (LayerColumn)d; c._lastFilled = -1; c.Update(); }));
 
+    public static readonly DependencyProperty EmptyFillProperty =
+        DependencyProperty.Register(nameof(EmptyFill), typeof(Brush), typeof(LayerColumn), new PropertyMetadata(null, (d, _) => { var c = (LayerColumn)d; c._lastFilled = -1; c.Update(); }));
+
     public static readonly DependencyProperty IsActiveProperty =
         DependencyProperty.Register(nameof(IsActive), typeof(bool), typeof(LayerColumn), new PropertyMetadata(false, (d, _) => { var c = (LayerColumn)d; c._lastFilled = -1; c.Update(); }));
 
     public int Layer { get => (int)GetValue(LayerProperty); set => SetValue(LayerProperty, value); }
     public int TotalLayers { get => (int)GetValue(TotalLayersProperty); set => SetValue(TotalLayersProperty, value); }
     public Brush? Fill { get => (Brush?)GetValue(FillProperty); set => SetValue(FillProperty, value); }
+    public Brush? EmptyFill { get => (Brush?)GetValue(EmptyFillProperty); set => SetValue(EmptyFillProperty, value); }
 
     /// <summary>When printing, the stripe being built breathes gently (unless the user turned animations off).</summary>
     public bool IsActive { get => (bool)GetValue(IsActiveProperty); set => SetValue(IsActiveProperty, value); }
@@ -69,7 +73,7 @@ public sealed class LayerColumn : Grid
         if (filled == _lastFilled) return;
         _lastFilled = filled;
 
-        var empty = (Brush)Application.Current.Resources["LayerEmptyBrush"];
+        var empty = EmptyFill;
         var fill = Fill ?? (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
         for (var i = 0; i < _stripes.Count; i++)
         {

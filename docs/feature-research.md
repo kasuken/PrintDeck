@@ -17,3 +17,21 @@ retrieval was blocked. These are anecdotal inputs, not a representative survey.
 The deliberate boundary is local, manual operation: no cloud account, automatic
 printer dispatch, cloud sync, slicer replacement or automatic stock deduction
 from telemetry. Actual usage is recorded by the operator, including failed prints.
+
+## Telemetry interpretation
+
+The printer dashboard uses conservative mappings cross-checked against the public
+[ha-bambulab integration](https://github.com/greghesp/ha-bambulab) at revision
+`ea60d95c4b66cecd22b7ce81e4d910671113c6b8`:
+
+- [Fan channels](https://github.com/greghesp/ha-bambulab/blob/ea60d95c4b66cecd22b7ce81e4d910671113c6b8/custom_components/bambu_lab/pybambu/models.py#L925-L937):
+  `big_fan1_speed` is auxiliary and `big_fan2_speed` is chamber.
+- [External feed and no-tray states](https://github.com/greghesp/ha-bambulab/blob/ea60d95c4b66cecd22b7ce81e4d910671113c6b8/tests/pybambu/test_in_extruder.py#L279-L293):
+  tray 254 is external; tray 255 must not select the external spool by default.
+- [Chamber capability](https://github.com/greghesp/ha-bambulab/blob/ea60d95c4b66cecd22b7ce81e4d910671113c6b8/custom_components/bambu_lab/definitions.py#L378-L398):
+  a reported field is not proof that every model has the corresponding sensor.
+
+Reference behavior informed the mappings; no implementation was copied.
+Unknown stages, status codes, bitfields and time counters remain available in the
+report explorer without guessed meanings. The bundled report is synthetic and
+contains no customer filenames, credentials or network identifiers.

@@ -3,7 +3,8 @@
     x:Class="PrintDeck.Pages.HealthPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:pages="using:PrintDeck.Pages">
+    xmlns:pages="using:PrintDeck.Pages"
+    xmlns:controls="using:PrintDeck.Controls">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Padding="28,20,28,28" RowSpacing="16" ColumnSpacing="16" MaxWidth="1400" HorizontalAlignment="Stretch">
@@ -29,8 +30,9 @@
                     <TextBlock Text="Alerts" Style="{StaticResource PanelTitleStyle}" />
                     <StackPanel x:Name="NoAlerts" Orientation="Horizontal" Spacing="10">
                         <FontIcon Glyph="&#xE73E;" FontSize="16" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                        <TextBlock Text="No active alerts. The printer reports everything is fine." Style="{StaticResource BodyTextBlockStyle}" />
+                        <TextBlock Text="No active alerts in the last report." Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
                     </StackPanel>
+                    <TextBlock x:Name="AwaitingAlerts" Text="Waiting for an explicit health report." Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
                     <ItemsControl x:Name="AlertList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="pages:AlertRow">
@@ -89,9 +91,13 @@
                             <Button Content="Copy" Click="OnCopyRaw" />
                         </StackPanel>
                     </Grid>
-                    <TextBox x:Name="RawBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
-                             FontFamily="Cascadia Mono, Consolas" FontSize="12" Height="420"
-                             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    <controls:ReportExplorer x:Name="ReportFields" />
+                    <Expander Header="Raw JSON" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <TextBox x:Name="RawBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                                 AutomationProperties.Name="Raw printer JSON"
+                                 FontFamily="Cascadia Mono, Consolas" FontSize="12" Height="320"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    </Expander>
                 </StackPanel>
             </Border>
         </Grid>

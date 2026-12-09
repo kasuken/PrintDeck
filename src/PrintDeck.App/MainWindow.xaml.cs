@@ -42,7 +42,7 @@ public sealed partial class MainWindow : Window
         var saved = SettingsStore.Load();
         if (App.IsDemo)
         {
-            Navigate("planner");
+            Navigate("dashboard");
         }
         else if (saved is null)
         {
@@ -95,7 +95,7 @@ public sealed partial class MainWindow : Window
     {
         if (App.IsDemo)
         {
-            LinkText.Text = "Demo workspace - temporary data, no printer connection";
+            LinkText.Text = "Demo printer + workshop / simulated telemetry / no connection";
             return;
         }
         LinkText.Text = s.State switch

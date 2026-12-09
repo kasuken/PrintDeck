@@ -1,0 +1,29 @@
+<UserControl
+    x:Class="PrintDeck.Controls.FilamentTelemetryPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="10">
+        <TextBlock Text="Filament feed" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="48" Height="48">
+                <Ellipse Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+                <Ellipse x:Name="SpoolColor" Margin="4" Fill="{ThemeResource ControlFillColorDisabledBrush}" />
+                <Ellipse Margin="17" Fill="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Name="Material" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock x:Name="Feed" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+        <ItemsControl x:Name="Facts" ItemTemplate="{StaticResource TelemetryFactTemplate}" />
+        <TextBlock x:Name="AmsSummary" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+        <Expander x:Name="AmsDetails" Header="Reported AMS slots" HorizontalAlignment="Stretch">
+            <ItemsControl x:Name="Slots" ItemTemplate="{StaticResource TelemetryFactTemplate}" />
+        </Expander>
+        <TextBlock Text="Printer telemetry does not deduct workshop stock." Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

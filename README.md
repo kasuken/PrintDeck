@@ -18,14 +18,19 @@ PrintDeck is a native Windows dashboard and workshop for Bambu Lab printers.
 It talks directly to your printer over the LAN, without a cloud account or
 Bambu Studio running. Planning, filament inventory and maintenance also work offline.
 
-![The print planner with sample projects, cost estimates and filament-shortage warnings](docs/images/planner-dark.png)
+![Printer-first dashboard with simulated progress, temperature traces, four fan channels and active filament](docs/images/dashboard-dark.png)
 
-*Real app screenshots using the bundled demo workspace. No live printer data.*
+*Real app screenshots using synthetic printer and workshop data. No live camera feed.*
+
+> [!NOTE]
+> The expanded telemetry dashboard and report explorer shown here are unreleased
+> source changes. The downloadable v0.1.0 prerelease has the earlier dashboard.
 
 ## What you can do
 
-- **See the print, not just a percentage.** Camera, plate thumbnail, layers,
-  temperatures and charts, time remaining, fans and printer health.
+- **See the print, not just a percentage.** Separate job and layer progress,
+  camera, plate thumbnail, thermal traces and targets, all four reported fan
+  channels, active filament feed and printer health.
 - **Plan the next job.** Prioritise single-spool plans, estimate material and
   electricity costs, spot cumulative filament shortages, and plan again from history.
 - **Know what's on the shelf.** Track spool colours, materials, storage locations,
@@ -36,6 +41,8 @@ Bambu Studio running. Planning, filament inventory and maintenance also work off
   print hours; export and restore the whole workshop with recovery copies.
 - **Manage files and diagnose LAN problems.** Browse and transfer SD-card files,
   preview sliced plates, inspect HMS alerts, and check MQTT, FTPS and camera connectivity.
+
+![The print planner with sample projects, cost estimates and filament-shortage warnings](docs/images/planner-dark.png)
 
 | Filament inventory | Maintenance |
 |---|---|
@@ -68,6 +75,8 @@ Explore four sample spools, a queue, print history and maintenance reminders.
 Demo mode ignores saved printer credentials and environment settings, prevents
 connections and stores edits in a separate temporary directory removed on exit.
 Close the demo and launch normally to use your own workshop.
+The current source build also includes a simulated running print and temperature
+history, clearly labeled as synthetic. Printer controls are disabled in demo mode.
 
 ### Connect your printer
 
@@ -122,12 +131,32 @@ is no cloud sync.
 
 ## Printer tools
 
+**Dashboard** puts the current print first: job progress and layer progress are
+independent, with time remaining, measured and target temperatures, reported fan
+channels and the active external/AMS feed. Expand **Job setup & device details**
+for plate and calibration options, speed multiplier, Wi-Fi, camera configuration,
+SD card, firmware/update status and transfers.
+
+Missing readings remain **Not reported**, not zero, off or healthy. Selected
+calibration options do not mean checks passed. Chamber/fan fields can be
+model-dependent placeholders, external-spool remaining weight is not inferred
+from zero values, and telemetry never deducts local workshop stock.
+
 **Files** supports SD-card browsing, uploads (including drag-and-drop), downloads,
 rename, delete and folders. Sliced-file previews include plate thumbnails, time,
 filament weight and the target printer. Preview caching distinguishes printers,
 folders and file revisions, and never serves a partial download.
 
-**Health** shows HMS alerts, print errors, firmware modules and raw printer state.
+**Health** shows HMS alerts, print errors, firmware modules and a searchable,
+grouped explorer of every merged print-report field. Search by label, original
+key, path or value; expand objects and arrays without reading a wall of JSON.
+Raw JSON remains available for diagnostics. Undocumented flags and counters stay
+visible without speculative decoding or assumed units.
+
+| Light-theme dashboard | Health and report explorer |
+|---|---|
+| ![Light dashboard showing synthetic temperatures, layer progress, cooling channels and external PLA](docs/images/dashboard-light.png) | ![Dark Health page showing sample device details and expandable printer-report fields](docs/images/health-dark.png) |
+
 **Diagnostics** checks subnet/VPN adapters, ports 8883/990/6000, certificate identity,
 MQTT status/version responses, FTPS, a camera frame, UDP discovery and local
 Bambu Studio connectivity. These checks do not change the print.
@@ -174,6 +203,9 @@ Remove `--demo` to connect your printer. The app is unpackaged WinUI 3, not a br
 # Offline regression checks; no printer or credentials required.
 dotnet run --project tools\PrintDeck.Checks --no-launch-profile
 
+# Focused partial-report, fan, feeder and unknown-state checks.
+dotnet run --project tools\PrintDeck.Checks --no-launch-profile -- --telemetry
+
 # Reproducible large-workshop queue benchmark.
 dotnet run --project tools\PrintDeck.Checks -c Release --no-launch-profile -- --benchmark
 
@@ -198,7 +230,7 @@ Always use demo mode for public screenshots.
 |---|---|
 | `src\PrintDeck.Core` | MQTT state merging, FTPS, camera, diagnostics, file metadata and workshop domain |
 | `src\PrintDeck.App` | Native WinUI pages, dialogs, themes and local settings |
-| `tools\PrintDeck.Checks` | Offline accounting, restore, concurrency and preview-cache regression checks |
+| `tools\PrintDeck.Checks` | Offline telemetry, accounting, restore, concurrency and preview-cache regression checks |
 | `tools\PrintDeck.Probe` | Opt-in read-only live checks (`status`, `files`, `camera`, `diag`, `all`) |
 
 The probe requires your own `BAMBU_IP` and `BAMBU_ACCESS_CODE` environment variables;
