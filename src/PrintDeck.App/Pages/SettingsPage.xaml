@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PrintDeck.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tk="using:CommunityToolkit.WinUI.Controls">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="28,20,28,28" Spacing="6" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="PrintDeck talks to your printer directly on your network. Find the IP address and access code on the printer's screen under Settings, Network (WLAN)."
+                       Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       TextWrapping="Wrap" Margin="0,0,0,14" />
+
+            <InfoBar x:Name="Feedback" IsOpen="False" IsClosable="True" Margin="0,0,0,8" />
+
+            <TextBlock Text="Printer" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,4" />
+            <tk:SettingsCard Header="IP address" Description="For example 192.168.1.42. Give the printer a fixed address in your router so it doesn't change.">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE968;" /></tk:SettingsCard.HeaderIcon>
+                <TextBox x:Name="HostBox" Width="240" PlaceholderText="192.168.1.42" />
+            </tk:SettingsCard>
+            <tk:SettingsCard Header="Access code" Description="Eight characters, shown on the printer's network screen. Stored encrypted for your Windows account.">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE72E;" /></tk:SettingsCard.HeaderIcon>
+                <PasswordBox x:Name="CodeBox" Width="240" PasswordRevealMode="Peek" />
+            </tk:SettingsCard>
+            <tk:SettingsCard Header="Serial number" Description="Filled in automatically: PrintDeck reads it from the printer's certificate.">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8EC;" /></tk:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBox x:Name="SerialBox" Width="180" PlaceholderText="Detected on save" />
+                    <Button Content="Detect" Click="OnDetect" />
+                </StackPanel>
+            </tk:SettingsCard>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                <Button x:Name="SaveButton" Style="{StaticResource AccentButtonStyle}" Click="OnSave">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ProgressRing x:Name="SaveRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                        <TextBlock Text="Connect and save" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ForgetButton" Content="Forget this printer" Click="OnForget" />
+            </StackPanel>
+
+            <TextBlock Text="About" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,28,0,4" />
+            <tk:SettingsExpander Header="PrintDeck" Description="A local dashboard for Bambu Lab printers in LAN mode.">
+                <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE946;" /></tk:SettingsExpander.HeaderIcon>
+                <tk:SettingsExpander.Items>
+                    <tk:SettingsCard Header="Commands and Developer Mode"
+                                     Description="Reading status, files and the camera works in LAN mode. On recent firmware the printer may ignore commands such as pause or start print from apps other than Bambu's, unless Developer Mode is on. PrintDeck shows the printer's reply to every command." />
+                    <tk:SettingsCard Header="Where data is stored" Description="Settings and a cache of file previews are in %LOCALAPPDATA%\PrintDeck. Nothing is sent anywhere except to your printer." />
+                </tk:SettingsExpander.Items>
+            </tk:SettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

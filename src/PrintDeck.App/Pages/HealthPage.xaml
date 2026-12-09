@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PrintDeck.Pages.HealthPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pages="using:PrintDeck.Pages">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Padding="28,20,28,28" RowSpacing="16" ColumnSpacing="16" MaxWidth="1400" HorizontalAlignment="Stretch">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.ColumnSpan="2">
+                <TextBlock Text="Health" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock x:Name="Summary" Text="Alerts the printer reports, its firmware and everything it sends."
+                           Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <!-- Alerts -->
+            <Border Grid.Row="1" Style="{StaticResource PanelStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Alerts" Style="{StaticResource PanelTitleStyle}" />
+                    <StackPanel x:Name="NoAlerts" Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE73E;" FontSize="16" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                        <TextBlock Text="No active alerts. The printer reports everything is fine." Style="{StaticResource BodyTextBlockStyle}" />
+                    </StackPanel>
+                    <ItemsControl x:Name="AlertList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="pages:AlertRow">
+                                <Grid ColumnSpacing="12" Padding="0,8" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{x:Bind Brush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock Text="{x:Bind Detail}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="Copy code" Tag="{x:Bind Code}" Click="OnCopyCode" VerticalAlignment="Top" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Look a code up in Bambu Lab's wiki or in Bambu Studio under Device, Assistant (HMS)."
+                               Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Device facts -->
+            <Border Grid.Row="1" Grid.Column="1" Grid.RowSpan="1" Style="{StaticResource PanelStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Printer" Style="{StaticResource PanelTitleStyle}" />
+                    <ItemsControl x:Name="FactList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="pages:FactRow">
+                                <Grid ColumnSpacing="12" Padding="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Bind Label}" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Value}" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Raw data -->
+            <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource PanelStyle}">
+                <StackPanel Spacing="10">
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Everything the printer reports" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Name="RawMeta" Text="" Style="{StaticResource MutedTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <ToggleButton x:Name="FreezeToggle" Content="Pause updates" />
+                            <Button Content="Copy" Click="OnCopyRaw" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBox x:Name="RawBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                             FontFamily="Cascadia Mono, Consolas" FontSize="12" Height="420"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Page>

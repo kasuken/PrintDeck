@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/PrintDeck.App/PrintDeck.App.csproj" />
+    <Project Path="src/PrintDeck.Core/PrintDeck.Core.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/PrintDeck.Probe/PrintDeck.Probe.csproj" />
+  </Folder>
+</Solution>
