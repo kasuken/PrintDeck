@@ -18,6 +18,9 @@ public sealed partial class MainWindow : Window
     {
         ["dashboard"] = typeof(DashboardPage),
         ["files"] = typeof(FilesPage),
+        ["planner"] = typeof(PlannerPage),
+        ["filament"] = typeof(FilamentPage),
+        ["maintenance"] = typeof(MaintenancePage),
         ["health"] = typeof(HealthPage),
         ["diagnostics"] = typeof(DiagnosticsPage),
         ["settings"] = typeof(SettingsPage),
@@ -37,7 +40,11 @@ public sealed partial class MainWindow : Window
         ShowLink(PrinterService.Instance.Link);
 
         var saved = SettingsStore.Load();
-        if (saved is null)
+        if (App.IsDemo)
+        {
+            Navigate("planner");
+        }
+        else if (saved is null)
         {
             Navigate("settings");
         }
@@ -86,6 +93,11 @@ public sealed partial class MainWindow : Window
 
     private void ShowLink(MqttLinkStatus s)
     {
+        if (App.IsDemo)
+        {
+            LinkText.Text = "Demo workspace - temporary data, no printer connection";
+            return;
+        }
         LinkText.Text = s.State switch
         {
             MqttLinkState.Connected => $"Connected to {PrinterService.Instance.Connection?.Host}",
@@ -110,17 +122,18 @@ public sealed partial class MainWindow : Window
     private async Task RunSnapshotsAsync(string folder)
     {
         Directory.CreateDirectory(folder);
-        var dark = Environment.GetEnvironmentVariable("PRINTDECK_SNAPSHOT_THEME") == "Dark";
-        if (dark) RootGrid.RequestedTheme = ElementTheme.Dark;
+        var dark = App.SnapshotDark;
+        RootGrid.RequestedTheme = dark ? ElementTheme.Dark : ElementTheme.Light;
         // Mica is not captured by RenderTargetBitmap, so give the snapshots a solid window colour.
         RootGrid.Background = new SolidColorBrush(dark ? Windows.UI.Color.FromArgb(255, 0x20, 0x20, 0x20) : Windows.UI.Color.FromArgb(255, 0xF3, 0xF3, 0xF3));
         await Task.Delay(TimeSpan.FromSeconds(10));
-        foreach (var tag in new[] { "dashboard", "files", "health", "diagnostics", "settings" })
+        foreach (var tag in new[] { "dashboard", "planner", "filament", "maintenance", "files", "health", "diagnostics", "settings" })
         {
             Navigate(tag);
             await Task.Delay(TimeSpan.FromSeconds(tag is "dashboard" or "files" ? 9 : 4));
             await SaveAsync(Path.Combine(folder, $"{tag}.png"));
         }
+        DemoMode.Cleanup();
         Application.Current.Exit();
     }
 

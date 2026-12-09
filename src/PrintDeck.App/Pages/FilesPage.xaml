@@ -185,6 +185,7 @@
                                         <TextBlock x:Name="PrintLabel" Text="Print this plate" />
                                     </StackPanel>
                                 </Button>
+                                <Button x:Name="PlanButton" Content="Add to print planner" Click="OnPlan" HorizontalAlignment="Stretch" Visibility="Collapsed" />
                                 <Button x:Name="OpenButton" Click="OnOpenFolder" HorizontalAlignment="Stretch" Content="Open folder" />
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>

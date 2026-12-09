@@ -16,6 +16,13 @@ public sealed partial class SettingsPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        if (App.IsDemo)
+        {
+            SaveButton.IsEnabled = DetectButton.IsEnabled = false;
+            ForgetButton.Visibility = Visibility.Collapsed;
+            Show("Demo mode", "Printer connections are disabled. Workshop changes are temporary and are removed when you close this demo.", InfoBarSeverity.Informational);
+            return;
+        }
         var c = _printer.Connection ?? SettingsStore.Load();
         HostBox.Text = c?.Host ?? "";
         CodeBox.Password = c?.AccessCode ?? "";
@@ -27,6 +34,7 @@ public sealed partial class SettingsPage : Page
 
     private async void OnDetect(object sender, RoutedEventArgs e)
     {
+        if (App.IsDemo) return;
         var host = HostBox.Text.Trim();
         if (host.Length == 0) { Show("Enter the IP address first", "", InfoBarSeverity.Warning); return; }
         try

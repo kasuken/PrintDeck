@@ -13,7 +13,7 @@ public static class SettingsStore
 {
     private sealed record Stored(string Host, string Serial, string ProtectedAccessCode);
 
-    public static string Folder { get; } = Environment.GetEnvironmentVariable("PRINTDECK_DATA_DIR") is { Length: > 0 } dir
+    public static string Folder { get; } = App.IsDemo ? DemoMode.Folder : Environment.GetEnvironmentVariable("PRINTDECK_DATA_DIR") is { Length: > 0 } dir
         ? dir // lets tests and a portable setup keep data elsewhere
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PrintDeck");
 
@@ -21,6 +21,7 @@ public static class SettingsStore
 
     public static PrinterConnection? Load()
     {
+        if (App.IsDemo) return null;
         try
         {
             if (File.Exists(FilePath))
@@ -49,6 +50,7 @@ public static class SettingsStore
 
     public static void Save(PrinterConnection connection)
     {
+        if (App.IsDemo) throw new InvalidOperationException("Printer settings cannot be saved in demo mode.");
         Directory.CreateDirectory(Folder);
         var protectedCode = Convert.ToBase64String(ProtectedData.Protect(
             Encoding.UTF8.GetBytes(connection.AccessCode), null, DataProtectionScope.CurrentUser));

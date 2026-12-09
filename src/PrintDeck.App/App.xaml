@@ -19,6 +19,7 @@
                     <SolidColorBrush x:Key="LayerEmptyBrush" Color="#14000000" />
                     <SolidColorBrush x:Key="GridLineBrush" Color="#14000000" />
                     <SolidColorBrush x:Key="CameraBackdropBrush" Color="#FF1E2024" />
+                    <SolidColorBrush x:Key="WorkshopAccentSurfaceBrush" Color="#E9EFFB" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <Color x:Key="NozzleColor">#FB923C</Color>
@@ -28,10 +29,18 @@
                     <SolidColorBrush x:Key="LayerEmptyBrush" Color="#1FFFFFFF" />
                     <SolidColorBrush x:Key="GridLineBrush" Color="#1AFFFFFF" />
                     <SolidColorBrush x:Key="CameraBackdropBrush" Color="#FF0F1012" />
+                    <SolidColorBrush x:Key="WorkshopAccentSurfaceBrush" Color="#202F49" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
             <FontFamily x:Key="DisplayFont">Segoe UI Variable Display</FontFamily>
+            <Color x:Key="SystemAccentColor">#2864D7</Color>
+            <Color x:Key="SystemAccentColorDark1">#2358BF</Color>
+            <Color x:Key="SystemAccentColorDark2">#1C4699</Color>
+            <Color x:Key="SystemAccentColorDark3">#153572</Color>
+            <Color x:Key="SystemAccentColorLight1">#6B9BF4</Color>
+            <Color x:Key="SystemAccentColorLight2">#A3C2FA</Color>
+            <Color x:Key="SystemAccentColorLight3">#DCE8FF</Color>
 
             <!-- A surface: one radius for panels, smaller ones for things inside them. -->
             <Style x:Key="PanelStyle" TargetType="Border">
@@ -64,7 +73,12 @@
 
             <Style x:Key="PageTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
                 <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+                <Setter Property="FontSize" Value="30" />
                 <Setter Property="Margin" Value="0,0,0,4" />
+            </Style>
+            <Style x:Key="PageSubtitleStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

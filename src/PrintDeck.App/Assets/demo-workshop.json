@@ -1,0 +1,21 @@
+{
+  "Version": 1,
+  "Rates": { "Currency": "EUR", "ElectricityPerKwh": 0.28, "PrinterWatts": 95 },
+  "Spools": [
+    { "Id": "11111111-1111-1111-1111-111111111111", "Name": "Ocean blue / Basic PLA", "Material": "PLA", "ColorHex": "#2878D4", "Location": "Dry box A", "CapacityGrams": 1000, "RemainingGrams": 640, "Price": 22.9, "LowStockGrams": 100 },
+    { "Id": "22222222-2222-2222-2222-222222222222", "Name": "Signal orange / PETG", "Material": "PETG", "ColorHex": "#E87831", "Location": "Shelf 2", "CapacityGrams": 1000, "RemainingGrams": 85, "Price": 24.9, "LowStockGrams": 100 },
+    { "Id": "33333333-3333-3333-3333-333333333333", "Name": "Arctic white / Matte PLA", "Material": "PLA", "ColorHex": "#DFE4EB", "Location": "Dry box B", "CapacityGrams": 1000, "RemainingGrams": 910, "Price": 19.9, "LowStockGrams": 100 },
+    { "Id": "44444444-4444-4444-4444-444444444444", "Name": "Graphite / PLA", "Material": "PLA", "ColorHex": "#434B58", "Location": "External spool", "CapacityGrams": 1000, "RemainingGrams": 320, "Price": 20, "LowStockGrams": 100 }
+  ],
+  "Prints": [
+    { "Id": "55555555-5555-5555-5555-555555555555", "Name": "Modular desk organiser", "SpoolId": "11111111-1111-1111-1111-111111111111", "Material": "PLA", "Grams": 128, "Hours": 3.5, "Notes": "0.2 mm layer height, 15% gyroid infill.", "Source": "/desk-organiser.gcode.3mf / plate 1", "Outcome": 0 },
+    { "Id": "66666666-6666-6666-6666-666666666666", "Name": "Workshop tool holder", "SpoolId": "22222222-2222-2222-2222-222222222222", "Material": "PETG", "Grams": 120, "Hours": 2.25, "Notes": "Use PETG for the warmer workbench area.", "Source": "", "Outcome": 0 },
+    { "Id": "77777777-7777-7777-7777-777777777777", "Name": "Cable clips / set of twelve", "SpoolId": "33333333-3333-3333-3333-333333333333", "Material": "PLA", "Grams": 36, "Hours": 1.1, "Notes": "Print flat, no supports.", "Source": "", "Outcome": 0 },
+    { "Id": "88888888-8888-8888-8888-888888888888", "Name": "Gridfinity base plates", "SpoolId": "44444444-4444-4444-4444-444444444444", "Material": "PLA", "Grams": 280, "Hours": 12, "Notes": "Example completed result. Data in demo mode is temporary.", "Source": "", "Outcome": 1, "RecordedAt": "2026-12-08T14:30:00+01:00", "UsedGrams": 280, "ElapsedHours": 12, "RecordedCost": 5.92, "RecordedCurrency": "EUR", "RecordedSpool": "Graphite / PLA" }
+  ],
+  "Maintenance": [
+    { "Id": "99999999-9999-9999-9999-999999999999", "Name": "Inspect the nozzle and hotend", "IntervalHours": 10, "LastServiceHours": 0, "LastServicedAt": null, "Notes": "Example interval only. Follow the printer maintenance guide." },
+    { "Id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "Name": "Check belt condition", "IntervalHours": 50, "LastServiceHours": 0, "LastServicedAt": null, "Notes": "Inspect for visible wear and follow the manufacturer's guidance." },
+    { "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", "Name": "Review lubrication", "IntervalHours": 100, "LastServiceHours": 0, "LastServicedAt": null, "Notes": "Use only the maintenance procedure for your printer model." }
+  ]
+}

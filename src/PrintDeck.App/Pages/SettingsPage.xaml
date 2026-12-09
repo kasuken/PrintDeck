@@ -27,7 +27,7 @@
                 <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8EC;" /></tk:SettingsCard.HeaderIcon>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBox x:Name="SerialBox" Width="180" PlaceholderText="Detected on save" />
-                    <Button Content="Detect" Click="OnDetect" />
+                    <Button x:Name="DetectButton" Content="Detect" Click="OnDetect" />
                 </StackPanel>
             </tk:SettingsCard>
 
@@ -47,7 +47,7 @@
                 <tk:SettingsExpander.Items>
                     <tk:SettingsCard Header="Commands and Developer Mode"
                                      Description="Reading status, files and the camera works in LAN mode. On recent firmware the printer may ignore commands such as pause or start print from apps other than Bambu's, unless Developer Mode is on. PrintDeck shows the printer's reply to every command." />
-                    <tk:SettingsCard Header="Where data is stored" Description="Settings and a cache of file previews are in %LOCALAPPDATA%\PrintDeck. Nothing is sent anywhere except to your printer." />
+                    <tk:SettingsCard Header="Where data is stored" Description="Connection settings, workshop.json and preview caches are in %LOCALAPPDATA%\PrintDeck (or PRINTDECK_DATA_DIR). Export or restore workshop backups from the Print planner. Nothing is sent anywhere except to your printer." />
                 </tk:SettingsExpander.Items>
             </tk:SettingsExpander>
         </StackPanel>

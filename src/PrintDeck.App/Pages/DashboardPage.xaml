@@ -42,7 +42,10 @@
                 </Button>
             </Grid>
 
-            <InfoBar x:Name="Feedback" Grid.Row="1" Grid.ColumnSpan="4" IsOpen="False" IsClosable="True" />
+            <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Spacing="12">
+                <controls:WorkshopStrip />
+                <InfoBar x:Name="Feedback" IsOpen="False" IsClosable="True" />
+            </StackPanel>
 
             <!-- Camera -->
             <Border x:Name="CameraPanel" Grid.Row="2" Grid.ColumnSpan="2" Grid.RowSpan="1"

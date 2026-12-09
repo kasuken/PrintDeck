@@ -1,87 +1,216 @@
-# PrintDeck
+<p align="center">
+  <img src="docs/images/printdeck-logo.png" width="112" alt="PrintDeck stacked-layer logo">
+</p>
 
-A Windows dashboard for Bambu Lab printers on your local network. PrintDeck talks to the printer directly. It doesn't use the cloud and doesn't need Bambu Studio open.
+<h1 align="center">PrintDeck</h1>
 
-Built and tested against an **A1 mini on firmware 01.09.00.00**. Other A1 and P1 models use the same LAN protocol and should work.
+<p align="center">Your printer, filament and next idea. One local Windows workspace.</p>
 
-## What it does
+<p align="center">
+  <a href="https://github.com/kasuken/PrintDeck/releases/tag/v0.1.0">Download Windows x64 prerelease</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#build-from-source">Build from source</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#try-it-without-a-printer">Try the demo</a>
+</p>
 
-| Page | What you get |
+PrintDeck is a native Windows dashboard and workshop for Bambu Lab printers.
+It talks directly to your printer over the LAN, without a cloud account or
+Bambu Studio running. Planning, filament inventory and maintenance also work offline.
+
+![The print planner with sample projects, cost estimates and filament-shortage warnings](docs/images/planner-dark.png)
+
+*Real app screenshots using the bundled demo workspace. No live printer data.*
+
+## What you can do
+
+- **See the print, not just a percentage.** Camera, plate thumbnail, layers,
+  temperatures and charts, time remaining, fans and printer health.
+- **Plan the next job.** Prioritise single-spool plans, estimate material and
+  electricity costs, spot cumulative filament shortages, and plan again from history.
+- **Know what's on the shelf.** Track spool colours, materials, storage locations,
+  price, remaining weight and your own low-stock thresholds.
+- **Learn from every attempt.** Record successful and failed prints with actual
+  usage, time and notes. Historical costs stay fixed when prices change.
+- **Keep the printer cared for.** Set recurring maintenance reminders from logged
+  print hours; export and restore the whole workshop with recovery copies.
+- **Manage files and diagnose LAN problems.** Browse and transfer SD-card files,
+  preview sliced plates, inspect HMS alerts, and check MQTT, FTPS and camera connectivity.
+
+| Filament inventory | Maintenance |
 |---|---|
-| **Dashboard** | The live camera, the job with a layer column that fills in your filament's colour, the plate thumbnail, progress, layers, time left and finish time. Also nozzle and bed temperatures with 10-minute charts, fans, print speed, the chamber light, Wi-Fi and the loaded spool. |
-| **Files** | Browse the SD card, including the timelapse and cache folders. Upload by dropping files onto the list or with the Upload button. Download, rename, delete and create folders. Selecting a sliced file shows each plate's thumbnail, print time, filament weight and the printer it was sliced for, and lets you start a plate. |
-| **Health** | HMS alerts and print errors with copyable codes, firmware modules, device details, and the raw JSON the printer reports. |
-| **Diagnostics** | The checks you'd otherwise run by hand when Bambu Studio says *Connecting…* or *Synchronizing device information*. See below. |
-| **Settings** | IP address and access code. The serial number is read from the printer's certificate automatically. |
+| ![Light-theme filament library showing colour, location and remaining weight](docs/images/filament-light.png) | ![Dark-theme maintenance reminders showing due and upcoming service](docs/images/maintenance-dark.png) |
 
-### Diagnostics
+## Get started
 
-The checks only read, so nothing on the printer changes:
+Download the **Windows x64 ZIP** from [v0.1.0](https://github.com/kasuken/PrintDeck/releases/tag/v0.1.0),
+extract the entire archive, then run `PrintDeck.exe` inside its folder. Keep the
+adjacent files and `Assets` directory. The package includes .NET and Windows App SDK
+runtimes; you do not need the SDK to run it.
 
-1. Ping, and whether this PC shares the printer's subnet. VPN and virtual adapters are flagged.
-2. Ports 8883 (MQTT), 990 (FTPS) and 6000 (camera). A refused connection is reported separately from a timeout, because a refusal means the printer's service is off.
-3. The printer's identity from its TLS certificate. This catches a changed IP address.
-4. The MQTT login, a full status report and the firmware-version reply. Bambu Studio's sync waits for these last two.
-5. The SD card login, and a camera frame.
-6. The printer's discovery broadcast on UDP 2021, which Bambu Studio uses to find printers.
-7. Bambu Studio on this PC: whether it's running, whether it's connected, and whether its saved access code still matches.
+Windows 11 x64 is recommended. The project declares Windows 10 build 17763 as its
+minimum, but older Windows installations have not been release-tested.
 
-**Copy report** puts the results and the connection log on the clipboard. The report never includes the access code.
+> [!WARNING]
+> This is an **unsigned prerelease**, not a signed installer. Do not bypass
+> operating-system security warnings. Printer-control commands are experimental:
+> they have not been validated against hardware.
 
-## Setup
+### Try it without a printer
 
-1. On the printer: **Settings → Network (WLAN)**. Note the **IP address** and **access code**. Turn on **LAN Only Mode**. If your firmware has **Developer Mode**, turn that on as well if you want PrintDeck to send commands (see below).
-2. Build and run:
-
-   ```powershell
-   dotnet build PrintDeck.slnx -p:Platform=x64
-   ```
-   ```powershell
-   .\src\PrintDeck.App\bin\Debug\net10.0-windows10.0.19041.0\win-x64\PrintDeck.exe
-   ```
-
-3. Enter the IP address and access code in **Settings**, then choose **Connect and save**.
-
-Requirements: Windows 10 1809 or later and the .NET 10 SDK. The app is unpackaged and bundles the Windows App SDK, so nothing else needs installing.
-
-## Commands and Developer Mode
-
-Status, files and the camera work in LAN mode. Pause, resume, stop, speed, light, target temperatures and start print are sent over MQTT, and PrintDeck shows the printer's reply to each one. On recent firmware the printer may ignore commands from apps other than Bambu's unless **Developer Mode** is on. If a command gets no reply, that is the likely reason.
-
-Every command that affects a running print asks for confirmation first. **These commands haven't been tested against a printer yet**, because the printer was busy with a print while PrintDeck was built.
-
-## How it talks to the printer
-
-| What | How |
-|---|---|
-| Status and commands | MQTT over TLS on 8883, user `bblp`, password = access code. PrintDeck subscribes to `device/<serial>/report` only, because the printer drops clients that subscribe to its request topic. Most reports are partial, so they are deep-merged into one state, with `pushall` requested once on connect. |
-| SD card | Implicit FTPS on 990 ([FluentFTP](https://github.com/robinrodricks/FluentFTP)) |
-| Camera | TLS on 6000: an 80-byte login, then length-prefixed JPEG frames (about one frame every 2 s on the A1 mini) |
-| Discovery | SSDP-style announcements on UDP 2021 |
-
-## Project layout
-
-```
-src/PrintDeck.Core    protocol, state, files, camera, diagnostics (no UI; net10.0)
-src/PrintDeck.App     WinUI 3 app
-tools/PrintDeck.Probe read-only console checks against a live printer
-```
-
-The probe is handy when changing the core:
+From the extracted application folder:
 
 ```powershell
-$env:BAMBU_IP = "192.168.1.42"; $env:BAMBU_ACCESS_CODE = "<code>"
+.\PrintDeck.exe --demo
 ```
+
+Explore four sample spools, a queue, print history and maintenance reminders.
+Demo mode ignores saved printer credentials and environment settings, prevents
+connections and stores edits in a separate temporary directory removed on exit.
+Close the demo and launch normally to use your own workshop.
+
+### Connect your printer
+
+1. On the printer, open **Settings > Network (WLAN)**. Enable **LAN Only Mode**
+   and note its IP address and access code.
+2. In PrintDeck **Settings**, enter those values and choose **Connect and save**.
+   The serial number is read from the printer's TLS certificate.
+3. If your firmware provides **Developer Mode**, it may be required for third-party
+   commands. Status, files and camera support still depend on model and firmware.
+
+Read-only integration was checked against an **A1 mini on firmware 01.09.00.00**.
+Other models have not been verified; shared LAN protocols are not a compatibility guarantee.
+
+## Your local workshop
+
+1. **Add spools** with filament-only weights, excluding the empty spool.
+2. In **Print planner > Cost settings**, choose a currency, electricity price per
+   kWh and average printer watts. Material cost uses the spool's original weight
+   and purchase price. Energy is excluded until both energy settings are nonzero.
+3. **Plan a print** manually or add a single-material sliced plate from **Files**.
+   Reorder the queue to prioritise work. Earlier plans reserve filament for later
+   ones; missing estimates, material mismatches and shortages are flagged.
+4. **Print separately**, checking the bed, material and sliced settings yourself.
+   The planner never uploads, starts or automatically dispatches a print.
+5. **Record result** after the attempt. Review actual grams and elapsed hours
+   before saving: both completed and failed attempts consume stock, once only.
+   Results are immutable. Use **History > Plan again** to prepare a fresh attempt.
+6. **Add maintenance reminders** with intervals from your manufacturer's guidance.
+   They count recorded hours, including failed attempts, not lifetime telemetry.
+   **Mark serviced** restarts only that reminder's interval.
+
+> [!NOTE]
+> This is one workshop for one printer, not a fleet manager. Switching connection
+> settings does not partition the inventory or history. Plans use one spool each.
+> Multi-material plates cannot be imported automatically; separate manual entries
+> must divide elapsed time to avoid counting the same hours twice.
+
+Costs exclude labour and machine wear. Changing the currency label does not
+convert existing spool prices; saved result costs retain their original currency.
+Unknown material costs are shown as unknown, not free.
+
+### Back up and restore
+
+**Print planner > Export workshop** saves spools, plans, results, reminders and rates
+to JSON, without printer credentials. **Restore backup** validates the file and
+asks before replacing the current workshop. It also preserves the original bytes
+in a `workshop-before-restore-*.json` recovery copy in the data folder.
+
+Writes are atomic, concurrent edits are guarded, and corrupt or unsupported files
+are reported rather than silently replaced. Keep exports somewhere safe; there
+is no cloud sync.
+
+## Printer tools
+
+**Files** supports SD-card browsing, uploads (including drag-and-drop), downloads,
+rename, delete and folders. Sliced-file previews include plate thumbnails, time,
+filament weight and the target printer. Preview caching distinguishes printers,
+folders and file revisions, and never serves a partial download.
+
+**Health** shows HMS alerts, print errors, firmware modules and raw printer state.
+**Diagnostics** checks subnet/VPN adapters, ports 8883/990/6000, certificate identity,
+MQTT status/version responses, FTPS, a camera frame, UDP discovery and local
+Bambu Studio connectivity. These checks do not change the print.
+
+Pause, resume, stop, speed, light, target temperatures and start-print operations
+use MQTT. PrintDeck displays replies and confirms actions affecting a running print.
+Recent firmware may ignore third-party commands without Developer Mode. No reply
+is not proof that a command succeeded.
+
+## Data and privacy
+
+| Data | Default location |
+|---|---|
+| Printer settings | `%LOCALAPPDATA%\PrintDeck\settings.json` |
+| Workshop records | `%LOCALAPPDATA%\PrintDeck\workshop.json` |
+| File previews | `%LOCALAPPDATA%\PrintDeck\cache` |
+
+The access code is encrypted with Windows DPAPI for your account. Workshop JSON
+and cached files are **not encrypted**. Connection logs and diagnostic reports can
+include IP addresses, serial numbers and filenames; review them before sharing.
+The copied diagnostic report omits the access code.
+
+`PRINTDECK_DATA_DIR` overrides the normal data folder. When no valid settings are
+saved, developers can provide `BAMBU_IP`, `BAMBU_ACCESS_CODE` and optional
+`BAMBU_SERIAL` environment variables. Never commit real values. Demo mode ignores
+these overrides and credentials.
+
+## Build from source
+
+Use Windows, the **.NET 10 SDK** and Git:
+
 ```powershell
-dotnet run --project tools/PrintDeck.Probe -- all
+git clone https://github.com/kasuken/PrintDeck.git
+Set-Location PrintDeck
+dotnet build PrintDeck.slnx -p:Platform=x64
+.\src\PrintDeck.App\bin\Debug\net10.0-windows10.0.19041.0\win-x64\PrintDeck.exe --demo
 ```
 
-It runs `status`, `files`, `camera` and `diag`, and saves the merged state, a camera frame and a downloaded file to `probe-output/`.
+Remove `--demo` to connect your printer. The app is unpackaged WinUI 3, not a browser app.
 
-`PrintDeck.exe --snapshot <folder>` renders every page to PNG and exits. Set `PRINTDECK_SNAPSHOT_THEME=Dark` for dark mode. It's used to review the UI without clicking through it.
+### Development
 
-## Privacy
+```powershell
+# Offline regression checks; no printer or credentials required.
+dotnet run --project tools\PrintDeck.Checks --no-launch-profile
 
-The access code is stored encrypted with Windows DPAPI for your account, in `%LOCALAPPDATA%\PrintDeck\settings.json`. File previews are cached in `%LOCALAPPDATA%\PrintDeck\cache`. PrintDeck connects only to your printer.
+# Reproducible large-workshop queue benchmark.
+dotnet run --project tools\PrintDeck.Checks -c Release --no-launch-profile -- --benchmark
+
+# Self-contained x64 package and SHA-256 checksum in publish\.
+.\tools\Publish-Release.ps1
+```
+
+The packaging script refuses to overwrite existing release artifacts.
+Before publishing, extract the ZIP and run its executable with `--demo`.
+Checksums detect a changed download; they do not replace publisher signing.
+
+To reproduce screenshots, pass an absolute output folder:
+
+```powershell
+.\src\PrintDeck.App\bin\Debug\net10.0-windows10.0.19041.0\win-x64\PrintDeck.exe --demo --snapshot "C:\Temp\PrintDeck-shots" --snapshot-theme dark
+```
+
+Use `light` for the other theme. Capture takes about a minute and the app exits.
+Always use demo mode for public screenshots.
+
+| Project | Responsibility |
+|---|---|
+| `src\PrintDeck.Core` | MQTT state merging, FTPS, camera, diagnostics, file metadata and workshop domain |
+| `src\PrintDeck.App` | Native WinUI pages, dialogs, themes and local settings |
+| `tools\PrintDeck.Checks` | Offline accounting, restore, concurrency and preview-cache regression checks |
+| `tools\PrintDeck.Probe` | Opt-in read-only live checks (`status`, `files`, `camera`, `diag`, `all`) |
+
+The probe requires your own `BAMBU_IP` and `BAMBU_ACCESS_CODE` environment variables;
+it saves potentially private output beneath its executable's `probe-output` folder.
+It is not part of the offline check command.
+
+Protocol connections use MQTT/TLS on **8883**, implicit FTPS on **990**, camera TLS
+on **6000**, and discovery on **UDP 2021**. MQTT reports are partial and merged into
+existing state. PrintDeck subscribes only to `device/<serial>/report`.
+
+Contributor guidance is in [AGENTS.md](AGENTS.md). Workflow inspiration and Reddit
+research limitations are documented in [feature research](docs/feature-research.md).
+See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 PrintDeck is an independent project and is not affiliated with Bambu Lab.

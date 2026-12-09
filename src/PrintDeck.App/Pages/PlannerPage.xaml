@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page x:Class="PrintDeck.Pages.PlannerPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:models="using:PrintDeck.Services">
+    <Grid Padding="28,20,28,24" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Print planner" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="Plan locally. Print deliberately. Keep what you learned." Style="{StaticResource PageSubtitleStyle}" />
+        </StackPanel>
+        <InfoBar x:Name="Feedback" Grid.Row="1" IsOpen="False" />
+        <StackPanel Grid.Row="2" Spacing="12">
+            <Border Background="{ThemeResource WorkshopAccentSurfaceBrush}" CornerRadius="6" Padding="18,14">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="Summary" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock x:Name="RatesText" Style="{StaticResource PageSubtitleStyle}" />
+                    <TextBlock Text="A planning queue, not auto-print. Start prints from Files after clearing the bed."
+                               Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <ComboBox x:Name="ViewBox" SelectedIndex="0" SelectionChanged="OnViewChanged" AutomationProperties.Name="Print view">
+                    <ComboBoxItem Content="Queue" /><ComboBoxItem Content="History" />
+                </ComboBox>
+                <TextBox x:Name="Search" Grid.Column="1" PlaceholderText="Search prints or notes" TextChanged="OnSearchChanged" AutomationProperties.Name="Search prints" />
+                <Button Grid.Column="2" Content="Plan a print" Click="OnAdd" Style="{StaticResource AccentButtonStyle}" />
+            </Grid>
+        </StackPanel>
+        <Border Grid.Row="3" Style="{StaticResource PanelStyle}" Padding="0">
+            <Grid>
+                <ListView x:Name="PrintList" Padding="8" SelectionMode="Single" SelectionChanged="OnSelectionChanged" AutomationProperties.Name="Print plans and results">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:PlanRow">
+                            <Grid ColumnSpacing="18" Padding="8,16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind Position}" FontSize="20" FontFamily="Segoe UI, Segoe Fluent Icons" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind Detail}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind WarningVisibility}" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Status}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{x:Bind Cost}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <StackPanel x:Name="Empty" Spacing="10" MaxWidth="370" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+                    <FontIcon Glyph="&#xE8EF;" FontSize="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock x:Name="EmptyTitle" Text="What will you make next?" Style="{StaticResource SubtitleTextBlockStyle}" TextAlignment="Center" />
+                    <TextBlock x:Name="EmptyHint" Text="Plan a print here, or add a sliced plate from Files. Your queue stays on this PC, even when the printer is offline."
+                               Style="{StaticResource PageSubtitleStyle}" TextWrapping="Wrap" TextAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="4" Spacing="8">
+            <TextBlock x:Name="Details" TextWrapping="Wrap" MaxHeight="76" Style="{StaticResource MutedTextStyle}" IsTextSelectionEnabled="True" />
+            <StackPanel x:Name="QueueActions" Orientation="Horizontal" Spacing="8">
+                <Button x:Name="ResultButton" Content="Record result" Click="OnResult" IsEnabled="False" Style="{StaticResource AccentButtonStyle}" />
+                <Button x:Name="EditButton" Content="Edit" Click="OnEdit" IsEnabled="False" />
+                <Button x:Name="UpButton" Content="Move up" Click="OnUp" IsEnabled="False" />
+                <Button x:Name="DownButton" Content="Move down" Click="OnDown" IsEnabled="False" />
+                <Button x:Name="RemoveButton" Content="Remove" Click="OnRemove" IsEnabled="False" Style="{StaticResource CriticalButtonStyle}" />
+            </StackPanel>
+            <Button x:Name="RepeatButton" Content="Plan again" Click="OnRepeat" IsEnabled="False" Visibility="Collapsed" Style="{StaticResource AccentButtonStyle}" />
+        </StackPanel>
+        <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8">
+            <Button Content="Cost settings" Click="OnRates" />
+            <Button Content="Export workshop" Click="OnExport" />
+            <Button Content="Restore backup" Click="OnRestore" />
+            <Button Content="Refresh" Click="OnRefresh" />
+        </StackPanel>
+    </Grid>
+</Page>

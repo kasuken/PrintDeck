@@ -89,9 +89,9 @@ public sealed partial class DashboardPage : Page
             var busy = s.IsBusy;
             JobTitle.Text = s.HasData
                 ? busy || s.Job is JobState.Finished or JobState.Failed ? (string.IsNullOrEmpty(s.JobName) ? "Printing" : s.JobName) : "Ready to print"
-                : "Waiting for the printer";
+                : "Your print workspace";
             JobSubtitle.Text = !s.HasData
-                ? "PrintDeck shows live status as soon as the printer answers."
+                ? "Plan prints and manage your workshop while the printer is offline."
                 : s.Job switch
                 {
                     JobState.Running => s.Stage,
@@ -223,7 +223,7 @@ public sealed partial class DashboardPage : Page
     private void ApplyLayout(double width)
     {
         // Wide: camera and job side by side, four panels below. Medium: 2 × 2. Narrow: one column.
-        var wide = width >= 1180;
+        var wide = width >= 1060;
         var narrow = width < 760;
         Place(CameraPanel, 2, 0, wide ? 2 : 4);
         Place(JobPanel, wide ? 2 : 3, wide ? 2 : 0, wide ? 2 : 4);

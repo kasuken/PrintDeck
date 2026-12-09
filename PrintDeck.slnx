@@ -7,6 +7,7 @@
     <Project Path="src/PrintDeck.Core/PrintDeck.Core.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/PrintDeck.Checks/PrintDeck.Checks.csproj" />
     <Project Path="tools/PrintDeck.Probe/PrintDeck.Probe.csproj" />
   </Folder>
 </Solution>

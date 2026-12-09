@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page x:Class="PrintDeck.Pages.MaintenancePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:models="using:PrintDeck.Services">
+    <Grid Padding="28,20,28,24" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="*" /><RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Maintenance" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="A small routine for a reliable printer." Style="{StaticResource PageSubtitleStyle}" />
+        </StackPanel>
+        <InfoBar x:Name="Feedback" Grid.Row="1" IsOpen="False" />
+        <Grid Grid.Row="2" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="Summary" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock Text="Based on manually logged print hours, not the printer's lifetime counter."
+                           Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Add reminder" Click="OnAdd" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" />
+        </Grid>
+        <Border Grid.Row="3" Style="{StaticResource PanelStyle}" Padding="0">
+            <Grid>
+                <ListView x:Name="TaskList" Padding="8" SelectionMode="Single" SelectionChanged="OnSelectionChanged" AutomationProperties.Name="Service reminders">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:MaintenanceRow">
+                            <Grid Padding="12,18" ColumnSpacing="24">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{x:Bind Interval}" Style="{StaticResource MutedTextStyle}" />
+                                    <ProgressBar Value="{x:Bind Percent}" Maximum="100" Margin="0,4" AutomationProperties.Name="Service interval used percent" />
+                                    <TextBlock Text="{x:Bind LastService}" Style="{StaticResource MutedTextStyle}" />
+                                    <TextBlock Text="{x:Bind Task.Notes}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE7BA;" FontSize="18" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind WarningVisibility}" />
+                                    <TextBlock Text="{x:Bind Due}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" FontSize="22" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <StackPanel x:Name="Empty" Spacing="10" MaxWidth="360" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE90F;" FontSize="36" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock Text="Give maintenance a place" Style="{StaticResource SubtitleTextBlockStyle}" TextAlignment="Center" />
+                    <TextBlock Text="Add tasks such as inspecting belts or checking the nozzle. Choose intervals from your manufacturer's guidance."
+                               Style="{StaticResource PageSubtitleStyle}" TextWrapping="Wrap" TextAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
+            <Button x:Name="ServiceButton" Content="Mark serviced" Click="OnService" IsEnabled="False" Style="{StaticResource AccentButtonStyle}" />
+            <Button x:Name="EditButton" Content="Edit reminder" Click="OnEdit" IsEnabled="False" />
+            <Button x:Name="DeleteButton" Content="Delete" Click="OnDelete" IsEnabled="False" Style="{StaticResource CriticalButtonStyle}" />
+            <Button Content="Refresh" Click="OnRefresh" />
+        </StackPanel>
+    </Grid>
+</Page>

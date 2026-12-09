@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="PrintDeck.Controls.WorkshopStrip"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="8">
+        <Border Background="{ThemeResource WorkshopAccentSurfaceBrush}" CornerRadius="8" Padding="8">
+            <Grid x:Name="Columns" ColumnSpacing="8" RowSpacing="4">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Button x:Name="QueueButton" Tag="planner" Click="OnNavigate" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="14,10">
+                    <StackPanel Spacing="3">
+                        <TextBlock x:Name="QueueText" Text="Print planner" FontWeight="SemiBold" />
+                        <TextBlock x:Name="QueueHint" Text="Plan your next print" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="StockButton" Grid.Column="1" Tag="filament" Click="OnNavigate" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="14,10">
+                    <StackPanel Spacing="3">
+                        <TextBlock x:Name="StockText" Text="Filament library" FontWeight="SemiBold" />
+                        <TextBlock x:Name="StockHint" Text="Track your spools" Style="{StaticResource MutedTextStyle}" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ServiceButton" Grid.Column="2" Tag="maintenance" Click="OnNavigate" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="14,10">
+                    <StackPanel Spacing="3">
+                        <TextBlock x:Name="ServiceText" Text="Maintenance" FontWeight="SemiBold" />
+                        <TextBlock x:Name="ServiceHint" Text="Set a service reminder" Style="{StaticResource MutedTextStyle}" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+        <InfoBar x:Name="Feedback" IsOpen="False" />
+    </StackPanel>
+</UserControl>

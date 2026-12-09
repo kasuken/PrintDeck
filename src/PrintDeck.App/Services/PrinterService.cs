@@ -28,6 +28,7 @@ public sealed class PrinterService
     private readonly List<LogEntry> _log = [];
     private BambuMqttClient? _mqtt;
     private JobState _lastJob = JobState.Unknown;
+    private readonly FilePreviewCache _previewCache = new(CacheFolder);
 
     private PrinterService()
     {
@@ -58,6 +59,7 @@ public sealed class PrinterService
 
     public async Task ConnectAsync(PrinterConnection connection)
     {
+        if (App.IsDemo) throw new InvalidOperationException("Printer connections are disabled in demo mode.");
         await DisconnectAsync().ConfigureAwait(false);
 
         if (string.IsNullOrEmpty(connection.Serial))
@@ -94,23 +96,21 @@ public sealed class PrinterService
             Files = null;
         }
         State.Reset();
+        Connection = null;
+        _lastJob = JobState.Unknown;
         lock (_gate) _samples.Clear();
         LinkChanged?.Invoke(Link);
     }
 
     public BambuCameraClient? CreateCamera() => Connection is null ? null : new BambuCameraClient(Connection);
 
-    public static string CacheFolder { get; } = Path.Combine(SettingsStore.Folder, "cache");
+    public static string CacheFolder => Path.Combine(SettingsStore.Folder, "cache");
 
-    /// <summary>Downloads a file from the SD card once and reuses the local copy while its size is unchanged.</summary>
-    public async Task<string> GetCachedCopyAsync(RemoteEntry entry, CancellationToken ct = default)
+    /// <summary>Reuses previews by printer, full remote path, size and modification time.</summary>
+    public Task<string> GetCachedCopyAsync(RemoteEntry entry, CancellationToken ct = default)
     {
-        if (Files is not { } files) throw new InvalidOperationException("Not connected");
-        Directory.CreateDirectory(CacheFolder);
-        var local = Path.Combine(CacheFolder, $"{entry.Size}_{string.Join("_", entry.Name.Split(Path.GetInvalidFileNameChars()))}");
-        if (File.Exists(local) && new FileInfo(local).Length == entry.Size) return local;
-        await files.DownloadAsync(entry.FullPath, local, null, ct).ConfigureAwait(false);
-        return local;
+        if (Files is not { } files || Connection is not { } connection) throw new InvalidOperationException("Not connected");
+        return _previewCache.GetAsync(connection, entry, (local, token) => files.DownloadAsync(entry.FullPath, local, null, token), ct);
     }
 
     /// <summary>

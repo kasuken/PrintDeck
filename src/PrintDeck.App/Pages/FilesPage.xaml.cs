@@ -4,6 +4,8 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using PrintDeck.Core.Commands;
 using PrintDeck.Core.Files;
+using PrintDeck.Core.Workshop;
+using PrintDeck.Dialogs;
 using PrintDeck.Services;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
@@ -118,6 +120,8 @@ public sealed partial class FilesPage : Page
     {
         _detailCts?.Cancel();
         _info = null;
+        PlanButton.Visibility = Visibility.Collapsed;
+        PlateBox.Tag = null;
         if (Selected is not { } row)
         {
             NoSelection.Visibility = Visibility.Visible;
@@ -180,10 +184,17 @@ public sealed partial class FilesPage : Page
     {
         if (PlateBox.Tag is not List<PlateInfo> plates || PlateBox.SelectedIndex < 0) return;
         var p = plates[PlateBox.SelectedIndex];
-        Preview.Source = await Ui.ToBitmapAsync(p.Thumbnail);
+        var thumbnail = await Ui.ToBitmapAsync(p.Thumbnail);
+        if (PlateBox.Tag != plates || PlateBox.SelectedIndex < 0 || plates[PlateBox.SelectedIndex] != p) return;
+        Preview.Source = thumbnail;
         PreviewGlyph.Visibility = p.Thumbnail is null ? Visibility.Visible : Visibility.Collapsed;
         PlateFacts.Visibility = p.HasGcode ? Visibility.Visible : Visibility.Collapsed;
         NotSlicedNote.Visibility = p.HasGcode ? Visibility.Collapsed : Visibility.Visible;
+        PlanButton.Visibility = p.HasGcode ? Visibility.Visible : Visibility.Collapsed;
+        PlanButton.IsEnabled = p.Filaments.Count <= 1;
+        ToolTipService.SetToolTip(PlanButton, p.Filaments.Count > 1
+            ? "Multi-material plates need separate manual plans per spool. The planner currently tracks one spool per plan."
+            : "Plan this plate without starting the printer.");
         FactTime.Text = p.PrintTime is { } t ? Ui.FormatDuration(t) : "–";
         FactWeight.Text = p.WeightGrams is { } g ? $"{g:0.#} g" : "–";
         FactPrinter.Text = $"{SlicedFileInfo.DescribeModel(p.PrinterModelId)}{(string.IsNullOrEmpty(p.NozzleDiameter) ? "" : $", {p.NozzleDiameter} mm")}";
@@ -234,6 +245,28 @@ public sealed partial class FilesPage : Page
         ShowMessage(reply.Succeeded ? "Print sent" : "The print didn't start",
             reply.Succeeded ? "Follow it on the Dashboard." : reply.Describe(),
             reply.Succeeded ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
+    }
+
+    private async void OnPlan(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } row || PlateBox.Tag is not List<PlateInfo> plates ||
+            PlateBox.SelectedIndex < 0 || PlateBox.SelectedIndex >= plates.Count) return;
+        var plate = plates[PlateBox.SelectedIndex];
+        if (!plate.HasGcode || plate.Filaments.Count > 1) return;
+        if (WorkshopUi.Read(Feedback) is not { } data) return;
+        var grams = plate.WeightGrams ?? plate.Filaments.Sum(f => f.Grams);
+        var hours = plate.PrintTime?.TotalHours ?? 0;
+        if (!double.IsFinite(grams) || grams is < 0 or > 100000 || !double.IsFinite(hours) || hours is < 0 or > 100000)
+        {
+            ShowError("Invalid plate estimates", "The sliced file reports invalid time or filament usage. Create a manual plan with corrected estimates.");
+            return;
+        }
+        var seed = new PlannedPrint(Guid.NewGuid(), $"{row.Entry.Name.Replace(".gcode.3mf", "")} / plate {plate.Index}",
+            null, plate.Filaments.FirstOrDefault()?.Type ?? "",
+            (decimal)grams, Math.Round((decimal)hours, 3),
+            Source: $"{row.Entry.FullPath} / plate {plate.Index}");
+        if (await PrintPlanDialog.ShowAsync(data, seed, isNew: true))
+            ShowMessage("Added to print planner", "The plate is saved as a local plan. No print has been started.", InfoBarSeverity.Success);
     }
 
     private async void OnUpload(object sender, RoutedEventArgs e)
