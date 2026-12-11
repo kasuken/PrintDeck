@@ -22,6 +22,9 @@ public sealed record DiagnosticResult(string Title, CheckOutcome Outcome, string
 /// </summary>
 public static class PrinterDiagnostics
 {
+    /// <summary>The last real announcement heard from the printer during a discovery check, and when.</summary>
+    public static (string Packet, DateTimeOffset At)? LastAnnouncement { get; private set; }
+
     public static async IAsyncEnumerable<DiagnosticResult> RunAllAsync(PrinterConnection c,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
     {
@@ -261,7 +264,9 @@ public static class PrinterDiagnostics
                     var r = await udp.ReceiveAsync(timeout.Token).ConfigureAwait(false);
                     if (r.RemoteEndPoint.Address.ToString() != host) continue;
                     seen++;
-                    model ??= Regex.Match(Encoding.UTF8.GetString(r.Buffer), @"DevModel\.bambu\.com:\s*(\S+)").Groups[1].Value;
+                    var text = Encoding.UTF8.GetString(r.Buffer);
+                    LastAnnouncement = (text, DateTimeOffset.Now);
+                    model ??= Regex.Match(text, @"DevModel\.bambu\.com:\s*(\S+)").Groups[1].Value;
                     if (seen >= 2) break;
                 }
             }
@@ -270,8 +275,8 @@ public static class PrinterDiagnostics
             return seen > 0
                 ? new(title, CheckOutcome.Pass, $"Received {seen} announcement(s){(string.IsNullOrEmpty(model) ? "" : $" from model {model}")}.")
                 : new(title, CheckOutcome.Warning, $"No announcement from {host} in {duration.TotalSeconds:0} s.",
-                    "Bambu Studio may not find the printer by itself (\"Connecting…\"). Add it by IP and access code in Studio, " +
-                    "or check Wi-Fi client isolation and that Windows Firewall allows PrintDeck on private networks.");
+                    "Bambu Studio may not find the printer by itself. Keep \"Help Bambu Studio find the printer\" on in Settings, " +
+                    "or check your router's Wi-Fi multicast settings and that Windows Firewall allows PrintDeck on private networks.");
         }
         catch (SocketException ex)
         {

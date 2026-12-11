@@ -130,7 +130,7 @@ public sealed partial class MainWindow : Window
         foreach (var tag in new[] { "dashboard", "planner", "filament", "maintenance", "files", "health", "diagnostics", "settings" })
         {
             Navigate(tag);
-            await Task.Delay(TimeSpan.FromSeconds(tag is "dashboard" or "files" ? 9 : 4));
+            await Task.Delay(TimeSpan.FromSeconds(tag switch { "dashboard" or "files" => 9, "diagnostics" => 50, _ => 4 }));
             await SaveAsync(Path.Combine(folder, $"{tag}.png"));
         }
         DemoMode.Cleanup();

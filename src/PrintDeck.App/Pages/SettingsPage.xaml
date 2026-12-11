@@ -41,6 +41,13 @@
                 <Button x:Name="ForgetButton" Content="Forget this printer" Click="OnForget" />
             </StackPanel>
 
+            <TextBlock Text="Bambu Studio" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,28,0,4" />
+            <tk:SettingsCard Header="Help Bambu Studio find the printer"
+                             Description="Studio lists a printer only after it hears the printer's announcement, which some routers drop. While PrintDeck is connected, it passes the announcement to Studio on this PC every 5 seconds. Nothing is sent to your network.">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE701;" /></tk:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="AnnounceSwitch" Toggled="OnAnnounceToggled" />
+            </tk:SettingsCard>
+
             <TextBlock Text="About" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,28,0,4" />
             <tk:SettingsExpander Header="PrintDeck" Description="A local dashboard for Bambu Lab printers in LAN mode.">
                 <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE946;" /></tk:SettingsExpander.HeaderIcon>

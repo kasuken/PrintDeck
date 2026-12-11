@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PrintDeck.Core;
 using PrintDeck.Core.Camera;
 using PrintDeck.Core.Diagnostics;
+using PrintDeck.Core.Discovery;
 using PrintDeck.Core.Files;
 using PrintDeck.Core.Mqtt;
 using PrintDeck.Core.State;
@@ -96,11 +97,74 @@ public sealed class PrinterService
         };
         _mqtt.MessageReceived += State.Apply;
         AddLog("info", $"Using printer {connection.Serial} at {connection.Host}");
+        _savedAnnouncement = SettingsStore.LoadAnnouncement();
+        _announcer = new StudioAnnouncer(BuildAnnouncement);
+        _announcer.Start(connection.Host);
         await _mqtt.StartAsync().ConfigureAwait(false);
+    }
+
+    private StudioAnnouncer? _announcer;
+    private string? _savedAnnouncement;
+
+    /// <summary>When PrintDeck last passed the printer's announcement to Bambu Studio, or null if it hasn't.</summary>
+    public DateTimeOffset? AnnouncedToStudioAt => _announcer?.LastSentAt;
+
+    /// <summary>
+    /// The announcement to pass to Bambu Studio: the printer's own one when Diagnostics has captured it,
+    /// otherwise one built from the printer's status. Nothing is sent while the printer is offline,
+    /// so Studio never lists a printer that isn't there.
+    /// </summary>
+    private string? BuildAnnouncement()
+    {
+        if (Connection is not { } c || !SettingsStore.HelpStudioFindPrinter) return null;
+        if (_mqtt?.Status.State != MqttLinkState.Connected) return null;
+        var s = State.Current;
+        if (!s.HasData) return null;
+
+        if (PrinterDiagnostics.LastAnnouncement is { } heard && PrinterAnnouncement.Matches(heard.Packet, c)
+            && heard.Packet != _savedAnnouncement)
+        {
+            _savedAnnouncement = heard.Packet;
+            try { SettingsStore.SaveAnnouncement(heard.Packet); } catch { /* keep it in memory */ }
+        }
+
+        var signal = s.WifiSignal.Replace("dBm", "", StringComparison.OrdinalIgnoreCase).Trim();
+        var dbm = signal.Length > 0 ? signal : null;
+        if (_savedAnnouncement is { } saved && PrinterAnnouncement.Matches(saved, c))
+            return PrinterAnnouncement.WithSignal(saved, dbm);
+
+        var code = PrinterAnnouncement.ModelCodeFor(s.Model);
+        if (code is null || string.IsNullOrEmpty(s.FirmwareVersion)) return null;
+        var name = s.Model.Replace("Bambu Lab", "", StringComparison.OrdinalIgnoreCase).Trim();
+        return PrinterAnnouncement.Build(c, code, name, s.FirmwareVersion, dbm);
+    }
+
+    /// <summary>A Diagnostics row saying whether PrintDeck is helping Bambu Studio find the printer.</summary>
+    public DiagnosticResult DescribeStudioHelper()
+    {
+        const string title = "Helping Bambu Studio find the printer";
+        if (!SettingsStore.HelpStudioFindPrinter)
+            return new(title, CheckOutcome.Skipped, "Off.",
+                "If Studio can't find the printer, turn on \"Help Bambu Studio find the printer\" in Settings.");
+
+        // The discovery check that just ran may have captured the printer's own announcement; use it straight away.
+        _ = BuildAnnouncement();
+        var source = _savedAnnouncement is { } saved && Connection is { } c && PrinterAnnouncement.Matches(saved, c)
+            ? "the printer's own announcement"
+            : "an announcement built from the printer's status";
+        return _announcer?.LastSentAt is { } at
+            ? new(title, CheckOutcome.Pass, $"Passing {source} to Studio on this PC every 5 seconds; last sent at {at:HH:mm:ss}.")
+            : new(title, CheckOutcome.Warning, "Nothing sent yet: PrintDeck needs a working connection and the printer's model and firmware first.",
+                "Run the checks again after PrintDeck shows Connected.");
     }
 
     public async Task DisconnectAsync()
     {
+        if (_announcer is not null)
+        {
+            await _announcer.DisposeAsync().ConfigureAwait(false);
+            _announcer = null;
+        }
         if (_mqtt is not null)
         {
             await _mqtt.DisposeAsync().ConfigureAwait(false);

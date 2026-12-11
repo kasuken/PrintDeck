@@ -61,5 +61,52 @@ public static class SettingsStore
     public static void Forget()
     {
         if (File.Exists(FilePath)) File.Delete(FilePath);
+        if (File.Exists(AnnouncementPath)) File.Delete(AnnouncementPath);
+    }
+
+    private sealed record Preferences(bool HelpStudioFindPrinter = true);
+
+    private static string PreferencesPath => Path.Combine(Folder, "preferences.json");
+
+    private static bool? _helpStudio;
+
+    /// <summary>Whether PrintDeck repeats the printer's announcement to Bambu Studio on this PC. On by default.</summary>
+    public static bool HelpStudioFindPrinter
+    {
+        get
+        {
+            if (_helpStudio is { } known) return known;
+            try
+            {
+                _helpStudio = !File.Exists(PreferencesPath)
+                    || (JsonSerializer.Deserialize<Preferences>(File.ReadAllText(PreferencesPath))?.HelpStudioFindPrinter ?? true);
+            }
+            catch
+            {
+                _helpStudio = true;
+            }
+            return _helpStudio.Value;
+        }
+        set
+        {
+            _helpStudio = value;
+            Directory.CreateDirectory(Folder);
+            File.WriteAllText(PreferencesPath, JsonSerializer.Serialize(new Preferences(value)));
+        }
+    }
+
+    private static string AnnouncementPath => Path.Combine(Folder, "announcement.txt");
+
+    /// <summary>The printer's own announcement, captured by the Diagnostics check. It holds no secrets.</summary>
+    public static string? LoadAnnouncement()
+    {
+        try { return File.Exists(AnnouncementPath) ? File.ReadAllText(AnnouncementPath) : null; }
+        catch { return null; }
+    }
+
+    public static void SaveAnnouncement(string packet)
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(AnnouncementPath, packet);
     }
 }

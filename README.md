@@ -7,7 +7,7 @@
 <p align="center">Your printer, filament and next idea. One local Windows workspace.</p>
 
 <p align="center">
-  <a href="https://github.com/kasuken/PrintDeck/releases/tag/v0.1.0">Download Windows x64 prerelease</a>
+  <a href="https://github.com/kasuken/PrintDeck/releases/tag/v0.2.0">Download Windows x64 prerelease</a>
   &nbsp;&middot;&nbsp;
   <a href="#build-from-source">Build from source</a>
   &nbsp;&middot;&nbsp;
@@ -21,10 +21,6 @@ Bambu Studio running. Planning, filament inventory and maintenance also work off
 ![Printer-first dashboard with simulated progress, temperature traces, four fan channels and active filament](docs/images/dashboard-dark.png)
 
 *Real app screenshots using synthetic printer and workshop data. No live camera feed.*
-
-> [!NOTE]
-> The expanded telemetry dashboard and report explorer shown here are unreleased
-> source changes. The downloadable v0.1.0 prerelease has the earlier dashboard.
 
 ## What you can do
 
@@ -50,7 +46,7 @@ Bambu Studio running. Planning, filament inventory and maintenance also work off
 
 ## Get started
 
-Download the **Windows x64 ZIP** from [v0.1.0](https://github.com/kasuken/PrintDeck/releases/tag/v0.1.0),
+Download the **Windows x64 ZIP** from [v0.2.0](https://github.com/kasuken/PrintDeck/releases/tag/v0.2.0),
 extract the entire archive, then run `PrintDeck.exe` inside its folder. Keep the
 adjacent files and `Assets` directory. The package includes .NET and Windows App SDK
 runtimes; you do not need the SDK to run it.
@@ -160,6 +156,14 @@ visible without speculative decoding or assumed units.
 **Diagnostics** checks subnet/VPN adapters, ports 8883/990/6000, certificate identity,
 MQTT status/version responses, FTPS, a camera frame, UDP discovery and local
 Bambu Studio connectivity. These checks do not change the print.
+
+**When Bambu Studio can't find the printer.** Studio lists a LAN printer only after
+it hears the printer's announcement on UDP 2021, which many routers sometimes drop.
+While PrintDeck is connected, it passes that announcement to Studio on this PC every
+5 seconds. It sends only to this PC's own addresses, never onto the network, and stops
+while the printer is offline. Once Diagnostics has heard the printer's real announcement,
+PrintDeck repeats it exactly. Turn it off in **Settings** with
+**Help Bambu Studio find the printer**.
 
 Pause, resume, stop, speed, light, target temperatures and start-print operations
 use MQTT. PrintDeck displays replies and confirms actions affecting a running print.

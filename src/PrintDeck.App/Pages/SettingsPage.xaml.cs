@@ -12,7 +12,18 @@ public sealed partial class SettingsPage : Page
 {
     private readonly PrinterService _printer = PrinterService.Instance;
 
+    private bool _loadingAnnounce;
+
     public SettingsPage() => InitializeComponent();
+
+    private void OnAnnounceToggled(object sender, RoutedEventArgs e)
+    {
+        if (_loadingAnnounce) return; // Toggled also fires when the page sets IsOn
+        SettingsStore.HelpStudioFindPrinter = AnnounceSwitch.IsOn;
+        _printer.AddLog("info", AnnounceSwitch.IsOn
+            ? "Passing the printer's announcement to Bambu Studio on this PC"
+            : "Stopped passing the printer's announcement to Bambu Studio");
+    }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -28,6 +39,9 @@ public sealed partial class SettingsPage : Page
         CodeBox.Password = c?.AccessCode ?? "";
         SerialBox.Text = c?.Serial ?? "";
         ForgetButton.Visibility = c is null ? Visibility.Collapsed : Visibility.Visible;
+        _loadingAnnounce = true;
+        AnnounceSwitch.IsOn = SettingsStore.HelpStudioFindPrinter;
+        _loadingAnnounce = false;
         if (c is null)
             Show("Welcome to PrintDeck", "Enter your printer's IP address and access code to get started.", InfoBarSeverity.Informational);
     }

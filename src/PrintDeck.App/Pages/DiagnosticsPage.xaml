@@ -39,7 +39,7 @@
 
         <Border Grid.Row="1" Style="{StaticResource PanelStyle}" Padding="0">
             <Grid>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="ResultsScroll" VerticalScrollBarVisibility="Auto">
                     <ItemsControl x:Name="Results" Margin="20,12">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="pages:CheckRow">

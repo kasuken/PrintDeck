@@ -10,6 +10,7 @@ if (args.Contains("--benchmark"))
 }
 
 TelemetryChecks.Run(Check);
+AnnouncementChecks.Run(Check);
 if (args.Contains("--telemetry")) return 0;
 
 var folder = Path.Combine(Path.GetTempPath(), "PrintDeck-checks-" + Guid.NewGuid().ToString("N"));

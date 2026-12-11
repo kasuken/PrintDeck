@@ -86,6 +86,8 @@ public sealed partial class DiagnosticsPage : Page
         {
             await foreach (var r in PrinterDiagnostics.RunAllAsync(conn, cts.Token))
                 _rows.Add(new CheckRow(r));
+            _rows.Add(new CheckRow(_printer.DescribeStudioHelper()));
+            if (App.SnapshotFolder is not null) { ResultsScroll.UpdateLayout(); ResultsScroll.ChangeView(null, ResultsScroll.ScrollableHeight, null, true); }
             var fails = _rows.Count(r => r.Result.Outcome == CheckOutcome.Fail);
             var warns = _rows.Count(r => r.Result.Outcome == CheckOutcome.Warning);
             _printer.AddLog(fails > 0 ? "warn" : "ok", $"Diagnostics finished: {fails} failed, {warns} warnings");
