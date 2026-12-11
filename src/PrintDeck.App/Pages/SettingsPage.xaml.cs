@@ -31,6 +31,11 @@ public sealed partial class SettingsPage : Page
         {
             SaveButton.IsEnabled = DetectButton.IsEnabled = false;
             ForgetButton.Visibility = Visibility.Collapsed;
+            // Demo mode never connects, so nothing is announced; show the default state, read-only.
+            _loadingAnnounce = true;
+            AnnounceSwitch.IsOn = true;
+            AnnounceSwitch.IsEnabled = false;
+            _loadingAnnounce = false;
             Show("Demo mode", "Printer connections are disabled. Workshop changes are temporary and are removed when you close this demo.", InfoBarSeverity.Informational);
             return;
         }
