@@ -8,7 +8,7 @@ publish/
 # local secrets and probe output
 *.local.json
 probe-output/
-# the earlier upload script's config (holds the access code) and slicer output
+# Upload-PrinterFile.ps1 settings (hold the access code) and local slicer output
 bambu.config.json
 result.json
 sliced/

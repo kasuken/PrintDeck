@@ -236,6 +236,7 @@ Always use demo mode for public screenshots.
 | `src\PrintDeck.App` | Native WinUI pages, dialogs, themes and local settings |
 | `tools\PrintDeck.Checks` | Offline telemetry, accounting, restore, concurrency and preview-cache regression checks |
 | `tools\PrintDeck.Probe` | Opt-in read-only live checks (`status`, `files`, `camera`, `diag`, `all`) |
+| `tools\Upload-PrinterFile.ps1` | Upload, list or delete SD-card files from the command line with curl's FTPS (PowerShell 7) |
 
 The probe requires your own `BAMBU_IP` and `BAMBU_ACCESS_CODE` environment variables;
 it saves potentially private output beneath its executable's `probe-output` folder.

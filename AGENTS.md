@@ -12,6 +12,8 @@ printer and one local workshop. It is not a web or Blazor application.
 - `tools\PrintDeck.Checks`: dependency-free, offline regression executable.
 - `tools\PrintDeck.Probe`: opt-in, read-only checks against a real printer.
 - `tools\Publish-Release.ps1`: self-contained Windows x64 ZIP and SHA-256 checksum.
+- `tools\Upload-PrinterFile.ps1`: command-line upload, list and delete for the SD card over FTPS.
+  It changes files on the printer, so it is not a harmless test.
 
 ## Build and check
 
